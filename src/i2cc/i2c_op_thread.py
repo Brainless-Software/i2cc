@@ -51,12 +51,7 @@ class ReadRegister(Command):
 
 
 class WriteRegister(Command):
-    __match_args__ = (
-        "device_address",
-        "register_address",
-        "address_bus_width_in_bytes",
-        "register_value",
-    )
+    __match_args__ = ("device_address", "register_address", "address_bus_width_in_bytes", "register_value", "read_back")
 
     def __init__(
         self,
@@ -64,11 +59,13 @@ class WriteRegister(Command):
         register_address: int,
         address_bus_width_in_bytes: int,
         register_value: BitArray,
+        read_back: bool,
     ):
         self.device_address = device_address
         self.register_address = register_address
         self.address_bus_width_in_bytes = address_bus_width_in_bytes
         self.register_value = register_value
+        self.read_back = read_back
 
     def address_str(self) -> str:
         return f"0x{self.register_address:0{self.address_bus_width_in_bytes * 2}X}"
@@ -113,11 +110,7 @@ class I2COpThread(QThread):
     def i2c(self) -> I2CMaster:
         return self.i2c_provider()
 
-    def write_register_at_addr(
-        self,
-        write_cmd: WriteRegister,
-        read_back: bool,
-    ) -> None:
+    def write_register_at_addr(self, write_cmd: WriteRegister) -> None:
         if write_cmd.device_address == -1:
             self.show_error.emit("Please select device address to read registers from")
         else:
@@ -128,7 +121,7 @@ class I2COpThread(QThread):
                     RegisterAddress(write_cmd.register_address, write_cmd.address_bus_width_in_bytes),
                     write_cmd.register_value,
                     num_bytes=None,
-                    read_back=read_back,
+                    read_back=write_cmd.read_back,
                     use_restart=False,
                 )
                 if regval is None:
@@ -192,7 +185,7 @@ class I2COpThread(QThread):
                         self.commands.put(cmd)
 
                 case WriteRegister():
-                    self.write_register_at_addr(write_cmd=cmd, read_back=True)
+                    self.write_register_at_addr(write_cmd=cmd)
 
                 case HighlightOff():
                     if cmd.has_expired():

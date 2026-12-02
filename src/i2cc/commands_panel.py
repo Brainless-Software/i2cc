@@ -52,10 +52,14 @@ class SpeedSelector(ComboBox):
     def __init__(self, app: App):
         super().__init__(
             items=[f"{s} KHz" for s in app.i2c.list_clk_speeds()],
-            current_selection=app.persistence.config.get_by_xpath("/speed"),
         )
         self.app = app
-        self.app.i2c.set_clk_speed(int(app.persistence.config.get_by_xpath("/speed")[0:3]))
+        last_used_speed = app.persistence.config.get_by_xpath("/speed")
+        if last_used_speed not in self.textItems:
+            app.persistence.config.set_by_xpath("/speed", self.textItems[0])
+        last_used_speed = app.persistence.config.get_by_xpath("/speed")
+        self.setCurrentText(last_used_speed)
+        self.app.i2c.set_clk_speed(int(last_used_speed[0:3]))
 
         def change_speed(new_speed: str) -> None:
             if new_speed != "":
@@ -144,6 +148,8 @@ class CommandsPanel(VBoxPanel):
                         LineEdit(reactive_variable=app.write_register_value_str),
                         Label(" Num Bytes:"),
                         ComboBox(reactive_variable=app.write_register_num_bytes),
+                        Label(" Op:"),
+                        ComboBox(reactive_variable=app.read_back_register_on_write),
                         W(Label(""), stretch=1),
                     ]
                 ),

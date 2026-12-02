@@ -11,6 +11,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QGridLayout, QLineEdit, QStyle, QToolButton
 from pytide6 import (
+    ComboBox,
     Dialog,
     HBoxPanel,
     Label,
@@ -223,6 +224,8 @@ class RegisterWriteDialog(Dialog):
                     HorizonalLine(),
                     HBoxPanel(
                         [
+                            Label("Op:"),
+                            ComboBox(reactive_variable=self.app.read_back_register_on_write),
                             W(stretch=1),
                             XButton(
                                 "Ok",

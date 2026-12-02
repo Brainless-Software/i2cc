@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 
 from bitstring import BitArray
@@ -164,8 +165,12 @@ class App:
         self.write_register_address_str = Variable[str]("")
         self.write_register_value_str = Variable[str]("")
 
-        # TODO: make write work with 0 bytes of payload
-        self.write_register_num_bytes = Variable[int](1, valid_values=[0, 1, 2, 3, 4])
+        self.write_register_num_bytes = Variable[int](1, valid_values=[1, 2, 3, 4])
+        self.read_back_register_on_write = Variable[str](
+            self.persistence.state.get_value("read_back_register_on_write", "Write and Read Back"),
+            valid_values=["Write and Read Back", "Write Only"],
+            on_value_change=partial(self.persistence.state.set_value, "read_back_register_on_write"),
+        )
 
         self.show_read_register_results: Callable[[str, str, str, bool], None] = lambda a, b, c, d: None
         self.exit_application: list[Callable[[], None]] = [lambda: None]
@@ -333,6 +338,7 @@ class App:
                 register_address=target_register_address[0],
                 address_bus_width_in_bytes=target_register_address[1],
                 register_value=target_register_value,
+                read_back=(self.read_back_register_on_write.value == "Write and Read Back"),
             )
         )
         self.op_thread.commands.put(HighlightOff(delay_millis=300))
