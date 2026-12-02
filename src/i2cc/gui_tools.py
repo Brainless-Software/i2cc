@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from importlib import resources
 from typing import Any
 
 from PySide6 import QtCore
@@ -11,7 +12,7 @@ from PySide6.QtCore import (
     QSize,
     Qt,
 )
-from PySide6.QtGui import QAction, QCursor, QIcon, QKeyEvent, QPainter, QPixmap, QTextDocument
+from PySide6.QtGui import QAction, QCursor, QIcon, QKeyEvent, QPainter, QPaintEvent, QPixmap, QTextDocument
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QDialogButtonBox,
@@ -25,10 +26,11 @@ from PySide6.QtWidgets import (
     QTextEdit,
     QWidget,
 )
-from pytide6 import Dialog, HBoxPanel, PushButton, VBoxLayout, VBoxPanel, W
+from pytide6 import Dialog, HBoxPanel, Label, PushButton, VBoxLayout, VBoxPanel, W
 from pytide6.inputs import LineEdit
 from sprats.collections import Variable
 
+from i2cc import __version__
 from i2cc.app import App
 
 
@@ -394,3 +396,32 @@ class ReactiveActionLabelWithMenu(QLabel):
         if event.button() == Qt.MouseButton.LeftButton:
             self.menu.exec(event.globalPosition().toPoint())
         super().mousePressEvent(event)
+
+
+class AboutDialog(Dialog):
+    def __init__(self):
+        super().__init__(None, windowTitle="", modal=True, css=App.css.ErrorDialog)
+        self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
+
+        label = Label(f"Version: {__version__}")
+        font = label.font()
+        font.setPixelSize(35)
+        label.setFont(font)
+
+        self.setFixedWidth(int(1078 / 1.2))
+        self.setFixedHeight(int(579 / 1.2))
+        self.setLayout(
+            VBoxLayout(
+                [
+                    label,
+                    W(stretch=1),
+                    HBoxPanel([XButton("Ok", on_clicked=self.close), W(stretch=1)]),
+                ]
+            )
+        )
+        self.setContentsMargins(25, 100, 20, 20)
+
+    def paintEvent(self, event: QPaintEvent, /) -> None:
+        painter = QPainter(self)
+        painter.drawPixmap(self.rect(), QPixmap(resources.files("images").joinpath("about.png")))
+        super().paintEvent(event)

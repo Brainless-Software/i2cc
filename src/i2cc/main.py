@@ -1,6 +1,7 @@
 import sys
 import traceback
 from dataclasses import asdict
+from importlib import resources
 from typing import override
 
 from i2c_api.master import DummyI2CMaster
@@ -217,6 +218,7 @@ class I2CDriverWindow(MainWindow):
 
 def main():
     app = QApplication(sys.argv)
+    app.setWindowIcon(QtGui.QIcon(QtGui.QPixmap(resources.files("images").joinpath("i2cc-logo.png"))))
 
     persistence = AppPersistence(
         app_name="i2cc",

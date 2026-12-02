@@ -3,11 +3,10 @@ from functools import partial
 from PySide6.QtWidgets import QMenu, QMenuBar, QWidget
 from pytide6 import Menu
 
-from i2cc import __version__
 from i2cc.app import App
 from i2cc.dongles.dongle_selector_dialog import select_dongle
 from i2cc.find_actions_dialog import FindActionDialog
-from i2cc.gui_tools import ModalMessageDialog
+from i2cc.gui_tools import AboutDialog
 from i2cc.project.projects_gui import (
     DeleteProjectDialog,
     DownloadProjectDialog,
@@ -89,17 +88,7 @@ class MainMenuBar(QMenuBar):
                         "Find Action... Ctrl+Shift+A",
                         lambda: FindActionDialog(app).exec(),
                     ),
-                    (
-                        "&About",
-                        lambda: ModalMessageDialog.about(
-                            self,
-                            f"<html><H2>I2C Commander</H2><H4>Version: {__version__}</H4>"
-                            '<p style="font-size:14px;">"While there is life there is hope. I beg to assert...<br/>that '
-                            "as long as a man's heart beats, as long as a man's flesh<br/>quivers,  "
-                            'I do not allow that a being gifted with thought and will<br/>can allow himself to despair."'
-                            "<br/><br/>&nbsp;&nbsp;&nbsp;&nbsp;- <em>Jules Verne, Journey to the Center of the Earth</em></html>",
-                        ),
-                    ),
+                    ("&About", lambda: AboutDialog().exec()),
                 ],
             )
         )
