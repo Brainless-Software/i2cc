@@ -102,9 +102,9 @@ class ResultsTable(QTableView):
         self.customContextMenuRequested.connect(lambda pos: self.context_menu.popup(self.viewport().mapToGlobal(pos)))
         self.reloading_on = reloading_on
         self.reloading_off = reloading_off
-        self.app.connect_re_read_all_registers(self.re_read_all_registers)
-        self.app.connect_highlight_off(self.off_highlight)
-        self.app.connect_highlight_register_at_addr(self.highlight_at_addr)
+        self.app.op_thread.request_re_read_all_registers.connect(self.re_read_all_registers)
+        self.app.op_thread.request_highlight_off.connect(self.off_highlight)
+        self.app.op_thread.highlight_register_at_addr.connect(self.highlight_at_addr)
         self.viewport().setMouseTracking(True)
 
         self.app.request_results_reload = self.request_results_reload

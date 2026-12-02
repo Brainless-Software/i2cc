@@ -125,7 +125,7 @@ class I2CDriverWindow(MainWindow):
             )
         )
 
-        app.connect_show_register_value(self.res_table.show_register_value)
+        app.op_thread.show_register_value.connect(self.res_table.show_register_value)
 
         self.main_menu_bar = self.setMenuBar(MainMenuBar(self.app, dialogs_parent=self))
         self.setPalette(Palette(QtGui.QPalette.ColorRole.Window, App.colors.background_main_window))

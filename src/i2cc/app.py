@@ -15,7 +15,6 @@ from sprats.config import AppPersistence
 from i2cc.dongles.dongles import SUPPORTED_DONGLES_DICT
 from i2cc.i2c_op_thread import HighlightOff, I2COpThread, ReadRegister, WriteRegister
 from i2cc.project.project import Projects
-from i2cc.registers.reg_read_results import ShowRegSignalData
 
 
 class InAppI2CLogger(I2CLogger):
@@ -227,18 +226,6 @@ class App:
 
     def append_i2c_log_message(self, log_message: list[I2CTransactionElement]):
         self.show_last_i2c_log_message(log_message)
-
-    def connect_show_register_value(self, show_register_value: Callable[[ShowRegSignalData], None]):
-        self.op_thread.show_register_value.connect(show_register_value)
-
-    def connect_highlight_register_at_addr(self, highlight_register_at_addr: Callable[[str], None]):
-        self.op_thread.highlight_register_at_addr.connect(highlight_register_at_addr)
-
-    def connect_re_read_all_registers(self, re_read_all_registers: Callable[[], None]):
-        self.op_thread.request_re_read_all_registers.connect(re_read_all_registers)
-
-    def connect_highlight_off(self, highlight_off: Callable[[], None]):
-        self.op_thread.request_highlight_off.connect(highlight_off)
 
     def device_address_changed(self, device_address: str):
         if device_address != "":
