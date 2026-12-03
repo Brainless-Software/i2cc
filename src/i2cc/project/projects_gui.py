@@ -510,7 +510,7 @@ class DownloadProjectFromURLDialog(Dialog):
         self.setLayout(
             VBoxLayout(
                 [
-                    LineEdit(reactive_variable=self.url, with_min_width_for_text=("_" * 100)),
+                    LineEdit(reactive_variable=self.url, with_min_width_for_text=("_" * 120)),
                     W(stretch=1),
                     HBoxPanel(
                         [
@@ -541,7 +541,8 @@ class DownloadProjectFromURLDialog(Dialog):
         self.info_dialog.close()
         try:
             project_name = self.app.projects.import_project_from_data(project_data, self.app)
-            self.app.open_project(project_name, save_currently_open=(project_name != self.app.project.name))
-            self.close()
+            if project_name is not None:
+                self.app.open_project(project_name, save_currently_open=(project_name != self.app.project.name))
+                self.close()
         except Exception as ex:
             self.app.show_error(f"Failed to open project. {ex}")

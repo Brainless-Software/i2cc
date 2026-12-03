@@ -27,12 +27,14 @@ from i2cc.gui_tools import (
 from i2cc.project.projects_gui import (
     DeleteProjectDialog,
     DownloadProjectDialog,
+    DownloadProjectFromURLDialog,
     NewProjectDialog,
     OpenProjectDialog,
     RenameProjectDialog,
     SaveAsProjectDialog,
 )
 from i2cc.registers.reg_def_editor import NewRegDefDialog
+from i2cc.registers.reglist_panel import RegistersDialog
 
 
 @dataclass(slots=True, frozen=True)
@@ -46,9 +48,8 @@ ACTIONS = [
     Action("Define new custom action/command", lambda app: CustomCommandsEditor(app, cmd=None).exec()),
     Action("Define new register", lambda app: NewRegDefDialog(app).exec()),
     Action("Delete currently active project", lambda app: DeleteProjectDialog(app, app.project.name).exec()),
-    Action("Delete custom action/command", None),
     Action("Download official project", lambda app: DownloadProjectDialog(app).exec()),
-    Action("Download project from URL", None),
+    Action("Download project from URL", lambda app: DownloadProjectFromURLDialog(app).exec()),
     Action("Edit custom action/command", None),
     Action("Execute custom action/command", None),
     Action("Exit/Quit application", lambda app: app.exit_application[0]()),
@@ -56,11 +57,11 @@ ACTIONS = [
     Action("Connect to a new/different dongle", select_dongle),
     Action("Import project from file", lambda app: app.import_project()),
     Action("Open project", lambda app: OpenProjectDialog(app).exec()),
-    Action("Read register", None),
+    Action("Read register", lambda app: RegistersDialog(app, "Read Register", "read_register").exec()),
     Action("Rename project", lambda app: RenameProjectDialog(app).exec()),
     Action("Save currently open project under a different name", lambda app: SaveAsProjectDialog(app).exec()),
     Action("Scan and select device on I2C bus", lambda app: app.scan_and_show_select_device_dialog()),
-    Action("Write register", None),
+    Action("Write register", lambda app: RegistersDialog(app, "Write Register", "write_register").exec()),
 ]
 
 

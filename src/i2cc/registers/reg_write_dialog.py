@@ -114,6 +114,7 @@ class RegisterWriteDialog(Dialog):
         super().__init__(app.main_window, windowTitle="Write Register", modal=True)
         self.app = app
         self.register = register.copy()
+        self.register_saved = False
 
         layout = QGridLayout()
         layout.addWidget(Label("Name: "), 0, 0)
@@ -252,4 +253,5 @@ class RegisterWriteDialog(Dialog):
         self.app.write_register_address_str.set_value(f"0x{self.register.address:02X}")
         self.app.write_register_value_str.set_value(f"0b{self.register.data.bin}")
         self.app.write_register()
+        self.register_saved = True
         self.close()

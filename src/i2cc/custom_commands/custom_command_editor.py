@@ -51,8 +51,7 @@ class CodeEditor(QPythonPlainTextEdit):
         self.app = app
         self.save_command = save_command
         self.run_command = run_command
-        char_width = self.fontMetrics().height()
-        self.setMinimumHeight(char_width * 25)
+        self.setMinimumHeight(self.fontMetrics().height() * 25)
 
         search_action = QAction("Quit", self)
         search_action.setShortcut(QtCore.QKeyCombination(QtCore.Qt.KeyboardModifier.ControlModifier, Qt.Key.Key_Q))
