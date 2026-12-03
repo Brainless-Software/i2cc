@@ -1,5 +1,7 @@
 # I2C Commander (I2CC)
 
+![](./docs/images/i2cc-logo.png)
+
 GUI for interfacing with I2C devices
 
 For official documentation see this page "[I2C Commander](https://priimak.github.io/i2cc/)".
@@ -16,7 +18,7 @@ uv sync
 
 On Linux do `source .venv/bin/activate`
 
-To run _I2C Commander_ 
+To run _I2C Commander_
 
 ```shell
 uv run i2cc
