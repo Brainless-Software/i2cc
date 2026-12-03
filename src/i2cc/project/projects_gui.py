@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
 )
 from pytide6 import Dialog, HBoxPanel, Label, Prompt, RichTextLabel, VBoxLayout, W
 from pytide6.inputs import LineEdit
-from sprats.collections import Variable
+from sprats.collections import NonNullableVariable, Variable
 
 from i2cc.app import App
 from i2cc.gui_tools import (
@@ -497,3 +497,51 @@ class DownloadProjectDialog(Dialog):
             self.download_worker.download_complete.connect(self.download_complete)
             self.download_worker.start()
         self.close()
+
+
+class DownloadProjectFromURLDialog(Dialog):
+    def __init__(self, app: App):
+        super().__init__(app.main_window, windowTitle="Download project", modal=True)
+        self.app = app
+        self.url = NonNullableVariable[str](
+            name="URL", value=app.persistence.state.get_value("last_download_project_url", "")
+        )
+
+        self.setLayout(
+            VBoxLayout(
+                [
+                    LineEdit(reactive_variable=self.url, with_min_width_for_text=("_" * 100)),
+                    W(stretch=1),
+                    HBoxPanel(
+                        [
+                            W(stretch=1),
+                            XButton("Ok", on_clicked=self.ok_action),
+                            XButton("Cancel", on_clicked=self.close),
+                        ],
+                        margins=0,
+                    ),
+                ]
+            )
+        )
+
+    def ok_action(self):
+        self.app.persistence.state.set_value("last_download_project_url", self.url.value)
+        self.info_dialog = QMessageBox(self)
+        self.info_dialog.setIcon(QMessageBox.Icon.Information)
+        self.info_dialog.setText("Downloading project ...")
+        self.info_dialog.setModal(True)
+        self.info_dialog.show()
+
+        self.download_worker = ProjectDownloadThread(self.app, self.url.value)
+        self.download_worker.download_complete.connect(self.download_complete)
+        self.download_worker.start()
+
+    @Slot()
+    def download_complete(self, project_data: str):
+        self.info_dialog.close()
+        try:
+            project_name = self.app.projects.import_project_from_data(project_data, self.app)
+            self.app.open_project(project_name, save_currently_open=(project_name != self.app.project.name))
+            self.close()
+        except Exception as ex:
+            self.app.show_error(f"Failed to open project. {ex}")

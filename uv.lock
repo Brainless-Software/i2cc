@@ -305,11 +305,11 @@ requires-dist = [
     { name = "i2c-api", specifier = ">=0.22.0,<2.0.0" },
     { name = "i2c-drivers", specifier = ">=0.2.1,<2.0.0" },
     { name = "pyside6", specifier = "==6.11.2" },
-    { name = "pytide6", git = "https://github.com/priimak/PyTide6.git?rev=v0.25.2" },
+    { name = "pytide6", git = "https://github.com/priimak/PyTide6.git?rev=v0.25.4" },
     { name = "qppte", specifier = ">=0.7.2" },
     { name = "requests", specifier = ">=2.34.2" },
     { name = "rgscore", specifier = ">=0.16.0" },
-    { name = "sprats", git = "https://github.com/priimak/sprats.git?rev=v0.10.1" },
+    { name = "sprats", git = "https://github.com/priimak/sprats.git?rev=v0.11.1" },
     { name = "usb-monitor" },
 ]
 
@@ -735,8 +735,8 @@ wheels = [
 
 [[package]]
 name = "pytide6"
-version = "0.25.2"
-source = { git = "https://github.com/priimak/PyTide6.git?rev=v0.25.2#e0bfa48ce5dccf971c66488103f48b1dfe67c29c" }
+version = "0.25.4"
+source = { git = "https://github.com/priimak/PyTide6.git?rev=v0.25.4#2a0a6a146232390ec31c056b1564400c79c66513" }
 dependencies = [
     { name = "pyside6" },
     { name = "sprats" },
@@ -917,8 +917,8 @@ wheels = [
 
 [[package]]
 name = "sprats"
-version = "0.10.1"
-source = { git = "https://github.com/priimak/sprats.git?rev=v0.10.1#22331305c9f2179b4b4befdc94b31190f7ae7a36" }
+version = "0.11.1"
+source = { git = "https://github.com/priimak/sprats.git?rev=v0.11.1#d388ae41d53672936b516cd4a0d8f2c6a3221f7a" }
 dependencies = [
     { name = "pydantic" },
 ]

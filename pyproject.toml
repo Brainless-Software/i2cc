@@ -48,8 +48,8 @@ select = [
 ]
 
 [tool.uv.sources]
-pytide6 = { git = "https://github.com/priimak/PyTide6.git", rev = "v0.25.2" }
-sprats = { git = "https://github.com/priimak/sprats.git", rev = "v0.10.1" }
+pytide6 = { git = "https://github.com/priimak/PyTide6.git", rev = "v0.25.4" }
+sprats = { git = "https://github.com/priimak/sprats.git", rev = "v0.11.1" }
 
 [dependency-groups]
 dev = [

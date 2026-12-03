@@ -10,6 +10,7 @@ from i2cc.gui_tools import AboutDialog
 from i2cc.project.projects_gui import (
     DeleteProjectDialog,
     DownloadProjectDialog,
+    DownloadProjectFromURLDialog,
     NewProjectDialog,
     OpenProjectDialog,
     RenameProjectDialog,
@@ -42,7 +43,7 @@ class FileMenu(QMenu):
         self.addAction("&Import Project from File", app.import_project)
         self.addSeparator()
         self.addAction("Do&wnload Official Project", lambda: DownloadProjectDialog(app).exec())
-        self.addAction("Download Project from &URL")
+        self.addAction("Download Project from &URL", lambda: DownloadProjectFromURLDialog(app).exec())
         self.addSeparator()
         self.addAction("&Clear history", app.clear_history)
         self.addSeparator()
