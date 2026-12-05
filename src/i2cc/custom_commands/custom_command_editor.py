@@ -51,7 +51,6 @@ class CodeEditor(QPythonPlainTextEdit):
         self.app = app
         self.save_command = save_command
         self.run_command = run_command
-        self.setMinimumHeight(self.fontMetrics().height() * 25)
 
         search_action = QAction("Quit", self)
         search_action.setShortcut(QtCore.QKeyCombination(QtCore.Qt.KeyboardModifier.ControlModifier, Qt.Key.Key_Q))
@@ -217,6 +216,7 @@ class CustomCommandsEditor(Dialog):
         self.app = app
         self.original_cmd = None if cmd is None else dataclasses.replace(cmd)
         self.update_old_historical_records: Callable[[], None] = lambda: None
+        self.resize(self.fontMetrics().averageCharWidth() * 80, self.fontMetrics().height() * 40)
 
         self.command_label = Variable("" if cmd is None else cmd.label)
         self.code_editor = CodeEditor(self, app, self.save_command, self.run_command)

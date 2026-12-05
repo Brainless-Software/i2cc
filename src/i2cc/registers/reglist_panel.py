@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from dataclasses import dataclass
+from enum import Enum, auto
 from threading import Lock
 from typing import Any
 
@@ -452,25 +453,14 @@ class RegListPanel(VBoxPanel):
 
         return key_pressed
 
-    def on_actions_table_double_clicked(self, index: QModelIndex):
+    def on_actions_table_double_clicked(self, _: QModelIndex):
         self.read_selected_register()
 
     def define_new_register(self):
         NewRegDefDialog(self.app).exec()
 
-    def get_selected_register_name(self) -> RowAndRegisterName | None:
-        selected_indexes = self.reglist_table.selectedIndexes()
-        if selected_indexes is not None and len(selected_indexes) > 0:
-            selected_row = selected_indexes[0].row()
-            return RowAndRegisterName(
-                row=selected_row,
-                name=self.reglist_table.table_model.registers_to_display[selected_row].pure_name,
-            )
-        else:
-            return None
-
     def edit_selected_register(self):
-        row_and_name = self.get_selected_register_name()
+        row_and_name = get_selected_register_name(self.reglist_table)
         if row_and_name is not None:
             register = self.app.project.addr_map.get_register_by_name(row_and_name.name)
             DefRegEditor(
@@ -483,7 +473,7 @@ class RegListPanel(VBoxPanel):
             ).exec()
 
     def delete_selected_register(self):
-        register = self.get_selected_register_name()
+        register = get_selected_register_name(self.reglist_table)
         if register is not None:
             ret = ModalMessageDialog.question(
                 self.app.main_window,
@@ -499,31 +489,56 @@ class RegListPanel(VBoxPanel):
                 self.app.request_results_reload()
 
     def read_selected_register(self):
-        register = self.get_selected_register_name()
-        if register is not None:
-            r = self.app.project.addr_map.get_register_by_name(register.name)
-            self.app.read_register_address_str.set_value(f"0x{r.address:0{r.address_bus_width_bytes * 2}X}")
-            self.app.read_register_num_bytes.set_value(int(r.width / 8))
-            self.app.read_register()
+        read_selected_register(self.app, self.reglist_table)
 
     def write_selected_register(self):
-        register = self.get_selected_register_name()
-        if register is not None:
-            RegisterWriteDialog(
-                self.app,
-                register=self.app.project.addr_map.get_register_by_name(register.name),
-            ).exec()
+        write_selected_register(self.app, self.reglist_table)
+
+
+def get_selected_register_name(reglist_table: ListTableView) -> RowAndRegisterName | None:
+    selected_row = reglist_table.get_selected_row()
+    if selected_row == -1:
+        return None
+    else:
+        return RowAndRegisterName(
+            row=selected_row,
+            name=reglist_table.table_model.registers_to_display[selected_row].pure_name,
+        )
+
+
+def write_selected_register(app: App, reglist_table: ListTableView) -> bool:
+    register = get_selected_register_name(reglist_table)
+    if register is None:
+        return False
+    else:
+        dialog = RegisterWriteDialog(app, register=app.project.addr_map.get_register_by_name(register.name))
+        dialog.exec()
+        return dialog.register_saved
+
+
+def read_selected_register(app: App, reglist_table: ListTableView, close: Callable[[], bool] = lambda: True) -> None:
+    register = get_selected_register_name(reglist_table)
+    if register is not None:
+        r = app.project.addr_map.get_register_by_name(register.name)
+        app.read_register_address_str.set_value(f"0x{r.address:0{r.address_bus_width_bytes * 2}X}")
+        app.read_register_num_bytes.set_value(int(r.width / 8))
+        app.read_register()
+        close()
+
+
+class RegistersAction(Enum):
+    READ = auto()
+    WRITE = auto()
 
 
 class RegistersDialog(Dialog):
-    def __init__(self, app: App, title: str, action: str):
-        super().__init__(app.main_window, windowTitle=title)
+    def __init__(self, app: App, windowTitle: str, action: RegistersAction):
+        super().__init__(app.main_window, windowTitle=windowTitle)
         self.app = app
         self.action = action
         self.setMinimumHeight(self.fontMetrics().height() * 25)
         self.setMinimumWidth(self.fontMetrics().averageCharWidth() * 100)
 
-        # self.reg_list_panel = RegListPanel(app)
         self.reglist_table = ListTableView(
             table_model=RegListModel(app),
             pass_key_press_event=self.pass_key_press_event,
@@ -541,7 +556,7 @@ class RegistersDialog(Dialog):
                     HBoxPanel([W(self.search_field, stretch=1)], margins=0),
                     W(self.reglist_table, stretch=1),
                     HBoxPanel(
-                        [W(stretch=1), XButton("OK", on_clicked=self.close), XButton("Cancel", on_clicked=self.close)],
+                        [W(stretch=1), XButton("OK", on_clicked=self.act), XButton("Cancel", on_clicked=self.close)],
                         margins=0,
                     ),
                 ],
@@ -551,13 +566,11 @@ class RegistersDialog(Dialog):
 
     def act(self) -> None:
         match self.action:
-            case "read_register":
-                self.read_selected_register()
-            case "write_register":
-                if not self.write_selected_register():
+            case RegistersAction.READ:
+                read_selected_register(self.app, self.reglist_table, self.close)
+            case RegistersAction.WRITE:
+                if not write_selected_register(self.app, self.reglist_table):
                     return
-            case _:
-                return
         self.close()
 
     def pass_key_press_event(self) -> Callable[[QKeyEvent], None]:
@@ -570,37 +583,5 @@ class RegistersDialog(Dialog):
 
         return key_pressed
 
-    def read_selected_register(self):
-        register = self.get_selected_register_name()
-        if register is not None:
-            r = self.app.project.addr_map.get_register_by_name(register.name)
-            self.app.read_register_address_str.set_value(f"0x{r.address:0{r.address_bus_width_bytes * 2}X}")
-            self.app.read_register_num_bytes.set_value(int(r.width / 8))
-            self.app.read_register()
-            self.close()
-
-    def get_selected_register_name(self) -> RowAndRegisterName | None:
-        selected_indexes = self.reglist_table.selectedIndexes()
-        if selected_indexes is not None and len(selected_indexes) > 0:
-            selected_row = selected_indexes[0].row()
-            return RowAndRegisterName(
-                row=selected_row,
-                name=self.reglist_table.table_model.registers_to_display[selected_row].pure_name,
-            )
-        else:
-            return None
-
     def on_actions_table_double_clicked(self, _: QModelIndex):
         self.act()
-
-    def write_selected_register(self) -> bool:
-        register = self.get_selected_register_name()
-        if register is None:
-            return False
-        else:
-            dialog = RegisterWriteDialog(
-                self.app,
-                register=self.app.project.addr_map.get_register_by_name(register.name),
-            )
-            dialog.exec()
-            return dialog.register_saved

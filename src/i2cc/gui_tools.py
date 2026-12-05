@@ -103,6 +103,14 @@ class ListTableView[T: TableModelWithFilterAction](QTableView):
         super().selectionChanged(selected, deselected)
         self.on_selection_change(selected)
 
+    def get_selected_row(self) -> int:
+        """Returns -1 if no row is selected"""
+        selected_indexes = self.selectedIndexes()
+        if selected_indexes is None or len(selected_indexes) == 0:
+            return -1
+        else:
+            return selected_indexes[0].row()
+
 
 class InTableSearchField[T: TableModelWithFilterAction](LineEdit):
     def __init__(
@@ -200,10 +208,13 @@ class TableModelAllSelectableAndEnabled:
 def apply_filter_to_text(char_filter: list[str], text: str) -> str | None:
     j = 0
     new_text = ""
-    char_filter = [c.lower() for c in char_filter]
+
+    def cmp_f(c1: str, c2: str) -> bool:
+        return c1 == c2 if c1.isupper() else c1 == c2.lower()
+
     num_chars_in_filter = len(char_filter)
     for i in range(len(text)):
-        if j < num_chars_in_filter and char_filter[j] == text[i].lower():
+        if j < num_chars_in_filter and cmp_f(char_filter[j], text[i]):
             j += 1
             new_text += f'<span style="background-color: pink; color: #000000;">{text[i]}</span>'
         else:

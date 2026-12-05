@@ -1,13 +1,14 @@
 import traceback
 from collections.abc import Callable
 from dataclasses import dataclass
+from enum import Enum, auto
 from typing import Any
 
 from PySide6 import QtCore
 from PySide6.QtCore import QByteArray, QModelIndex, QPersistentModelIndex, Qt
 from PySide6.QtGui import QAction, QKeyEvent, QKeySequence
 from PySide6.QtWidgets import QLabel, QMessageBox, QTextEdit
-from pytide6 import HBoxPanel, Label, Menu, Splitter, VBoxPanel, W
+from pytide6 import Dialog, HBoxPanel, Label, Menu, Splitter, VBoxLayout, VBoxPanel, W
 from qppte import QPythonPlainTextEdit
 
 from i2cc.app import App
@@ -36,7 +37,7 @@ class CommandLabelAndId:
 
 
 class CommandsListModel(TableModelWithOneColumn, TableModelAllSelectableAndEnabled, TableModelWithFilterAction):
-    def __init__(self, app: App, code_preview_widget: QPythonPlainTextEdit):
+    def __init__(self, app: App, code_preview_widget: QPythonPlainTextEdit | None):
         super().__init__()
         self.app = app
         self.code_preview_widget = code_preview_widget
@@ -47,11 +48,12 @@ class CommandsListModel(TableModelWithOneColumn, TableModelAllSelectableAndEnabl
     ):
         selected_indexes = selection.indexes()
         if selected_indexes == []:
-            self.code_preview_widget.clear()
+            if self.code_preview_widget is not None:
+                self.code_preview_widget.clear()
         else:
             selected_row = selected_indexes[0].row()
             cmd = self.app.project.get_custom_command_by_label(self.commands_to_display[selected_row].id)
-            if cmd is not None:
+            if cmd is not None and self.code_preview_widget is not None:
                 self.code_preview_widget.setPlainText(cmd.source_code)
 
     def mk_commands_to_display(self) -> list[CommandLabelAndId]:
@@ -99,6 +101,102 @@ class ResultsText(QTextEdit):
     def __init__(self, app: App):
         super().__init__()
         self.app = app
+
+
+class CustomCommandsAction(Enum):
+    EDIT = auto()
+    EXECUTE = auto()
+
+
+class CustomCommandsDialog(Dialog):
+    def __init__(self, app: App, windowTitle: str, action: CustomCommandsAction):
+        super().__init__(app.main_window, windowTitle=windowTitle)
+        self.app = app
+        self.action = action
+        self.resize(self.fontMetrics().height() * 25, self.fontMetrics().averageCharWidth() * 80)
+
+        commands_table_model = CommandsListModel(app, code_preview_widget=None)
+        self.commands_table = ListTableView(
+            table_model=commands_table_model,
+            pass_key_press_event=self.pass_key_press_event,
+            on_double_clicked=lambda _: self.act(),
+            hide_horizontal_header=True,
+        )
+
+        self.search_field = InTableSearchField(
+            table_view=self.commands_table,
+            on_key_enter=lambda _: self.act(),
+            close_action=lambda: None,
+        )
+
+        self.setLayout(
+            VBoxLayout(
+                [
+                    HBoxPanel([W(self.search_field, stretch=1)], margins=0),
+                    W(self.commands_table, stretch=1),
+                    HBoxPanel(
+                        [W(stretch=1), XButton("OK", on_clicked=self.close), XButton("Cancel", on_clicked=self.close)],
+                        margins=0,
+                    ),
+                ],
+                margins=0,
+            )
+        )
+
+    def pass_key_press_event(self) -> Callable[[QKeyEvent], None]:
+        def key_pressed(event: QKeyEvent) -> None:
+            match event.key():
+                case Qt.Key.Key_Return | Qt.Key.Key_Enter:
+                    self.act()
+                    return
+                case _:
+                    self.search_field.keyPressEvent(event)
+
+        return key_pressed
+
+    def act(self):
+        match self.action:
+            case CustomCommandsAction.EDIT:
+                self.close()
+                edit_selected_command(self.app, self.commands_table)
+            case CustomCommandsAction.EXECUTE:
+                self.close()
+                eval_selected_command(self.app, self.commands_table)
+
+
+def edit_selected_command(app: App, commands_table: ListTableView):
+    match get_selected_command(app, commands_table):
+        case (cmd, _):
+            CustomCommandsEditor(app, cmd).exec()
+
+
+def get_selected_command(app: App, commands_table: ListTableView) -> tuple[CustomCommand, int] | None:
+    selected_row = commands_table.get_selected_row()
+    if selected_row == -1:
+        return None
+    else:
+        label = commands_table.table_model.commands_to_display[selected_row].id
+        return app.project.get_custom_command_by_label(label), selected_row
+
+
+def eval_selected_command(app: App, commands_table: ListTableView):
+    selected_indexes: list[QModelIndex] = commands_table.selectedIndexes()
+    if selected_indexes is None or len(selected_indexes) == 0:
+        return
+    try:
+        selected_row = selected_indexes[0].row()
+
+        command_label = commands_table.table_model.commands_to_display[selected_row].id
+        cmd: CustomCommand | None = app.project.get_custom_command_by_label(command_label)
+        if cmd is not None:
+            CommandRunner(app).run_command(cmd)
+    except Exception as ex:
+        if isinstance(ex, ValueError):
+            app.show_error(str(ex))
+        else:
+            tb_lines = traceback.format_exception(type(ex), ex, ex.__traceback__)
+            x = "".join(tb_lines[2:])
+            app.show_error(str(x))
 
 
 class CustomCommandsPanel(VBoxPanel):
@@ -284,7 +382,7 @@ class CustomCommandsPanel(VBoxPanel):
         def key_pressed(event: QKeyEvent) -> None:
             match event.key():
                 case Qt.Key.Key_Return | Qt.Key.Key_Enter:
-                    self.eval_selected_command()
+                    eval_selected_command(self.app, self.commands_table)
                 case Qt.Key.Key_Delete:
                     self.delete_selected_command()
                 case _:
@@ -293,41 +391,16 @@ class CustomCommandsPanel(VBoxPanel):
         return key_pressed
 
     def eval_selected_command(self):
-        selected_indexes = self.commands_table.selectedIndexes()
-        if selected_indexes is None or len(selected_indexes) == 0:
-            return
-        try:
-            selected_row = selected_indexes[0].row()
+        eval_selected_command(self.app, self.commands_table)
 
-            command_label = self.commands_table.table_model.commands_to_display[selected_row].id
-            for cmd in self.app.project.commands:
-                if cmd.label == command_label:
-                    CommandRunner(self.app).run_command(cmd)
-                    break
-        except Exception as ex:
-            if isinstance(ex, ValueError):
-                self.app.show_error(str(ex))
-            else:
-                tb_lines = traceback.format_exception(type(ex), ex, ex.__traceback__)
-                x = "".join(tb_lines[2:])
-                self.app.show_error(str(x))
-
-    def on_commands_table_double_clicked(self, index: QModelIndex):
-        self.eval_selected_command()
+    def on_commands_table_double_clicked(self, _: QModelIndex):
+        eval_selected_command(self.app, self.commands_table)
 
     def define_new_command(self):
         CustomCommandsEditor(self.app, cmd=None, new_command=True).exec()
 
-    def get_selected_command(self) -> tuple[CustomCommand, int] | None:
-        selected_row = self.get_selected_row()
-        if selected_row == -1:
-            return None
-        else:
-            label = self.commands_table.table_model.commands_to_display[selected_row].id
-            return self.app.project.get_custom_command_by_label(label), selected_row
-
     def delete_selected_command(self):
-        match self.get_selected_command():
+        match get_selected_command(self.app, self.commands_table):
             case (cmd, row):
                 ret = ModalMessageDialog.question(
                     self.app.main_window,
@@ -344,20 +417,11 @@ class CustomCommandsPanel(VBoxPanel):
                     self.commands_table.selectRow(min(self.commands_table.table_model.rowCount() - 1, row))
 
     def edit_selected_command(self):
-        match self.get_selected_command():
-            case (cmd, _):
-                CustomCommandsEditor(self.app, cmd).exec()
-
-    def get_selected_row(self) -> int:
-        selected_indexes = self.commands_table.selectedIndexes()
-        if selected_indexes is None or len(selected_indexes) == 0:
-            return -1
-        else:
-            return selected_indexes[0].row()
+        edit_selected_command(self.app, self.commands_table)
 
     def request_commands_reload(self, keep_selection: bool):
         self.code_preview_widget.clear()
-        selected_row = self.get_selected_row()
+        selected_row = self.commands_table.get_selected_row()
         try:
             self.commands_table.table_model.beginResetModel()
             self.commands_table.table_model.regenerate_commands_to_display()
@@ -374,7 +438,7 @@ class CustomCommandsPanel(VBoxPanel):
             for row, c in enumerate(self.commands_table.table_model.commands_to_display):
                 if c.id == "__start__":
                     self.commands_table.selectRow(row)
-                    self.eval_selected_command()
+                    eval_selected_command(self.app, self.commands_table)
                     return
 
     def save_state(self):
