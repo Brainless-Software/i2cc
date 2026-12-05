@@ -55,6 +55,8 @@ sprats = { git = "https://github.com/priimak/sprats.git", rev = "v0.11.1" }
 dev = [
     "mkdocs>=1.6.1",
     "mkdocs-material>=9.7.7",
+    "nuitka>=4.4.1",
     "ruff>=0.16.4",
+    "zstandard>=0.26.0",
 ]
 
