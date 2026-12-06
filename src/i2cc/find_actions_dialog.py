@@ -66,6 +66,7 @@ ACTIONS = [
     Action("Open project", lambda app: OpenProjectDialog(app).exec()),
     Action("Read register", lambda app: RegistersDialog(app, "Read Register", RegistersAction.READ).exec()),
     Action("Rename project", lambda app: RenameProjectDialog(app).exec()),
+    Action("Reset dongle", lambda app: app.reset_i2c_master()),
     Action("Save currently open project under a different name", lambda app: SaveAsProjectDialog(app).exec()),
     Action("Scan and select device on I2C bus", lambda app: app.scan_and_show_select_device_dialog()),
     Action("Write register", lambda app: RegistersDialog(app, "Write Register", RegistersAction.WRITE).exec()),

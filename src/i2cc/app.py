@@ -212,6 +212,10 @@ class App:
         self.project = self.projects.open_project(last_open_project_name)
         self._main_window = None
 
+    def reset_i2c_master(self):
+        if self.i2c_master.value is not None:
+            self.i2c_master.value.reset()
+
     def clear_history(self):
         from i2cc.gui_tools import ModalMessageDialog
 

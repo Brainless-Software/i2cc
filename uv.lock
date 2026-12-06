@@ -189,14 +189,10 @@ wheels = [
 
 [[package]]
 name = "easymcp2221"
-version = "1.8.4"
-source = { registry = "https://pypi.org/simple" }
+version = "0.0+unreleased.local"
+source = { git = "https://github.com/electronicayciencia/EasyMCP2221.git?rev=7babffb025d9e006b2c448911b9bf9089b51cdb9#7babffb025d9e006b2c448911b9bf9089b51cdb9" }
 dependencies = [
     { name = "hidapi" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/7b/22/57bf74b2cd1d10f60f457f673ed47a29f38fc3cd237b5f3e717896e3ca2d/easymcp2221-1.8.4.tar.gz", hash = "sha256:361488c548322eeb0a887984826313cd2b2c3ff004acfea4ba1c41f753677ce9", size = 30754, upload-time = "2025-09-19T16:02:54.118Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/7a/05/8017e2c4a004cccff910409073be786e21f0dc1e8b0f37a9de750039df79/easymcp2221-1.8.4-py3-none-any.whl", hash = "sha256:9e0a274f1f30defd0ad9a30695fd2f4191c398378ee3f645735c4d015aecf2bb", size = 33737, upload-time = "2025-09-19T16:02:52.956Z" },
 ]
 
 [[package]]
@@ -251,19 +247,19 @@ wheels = [
 
 [[package]]
 name = "i2c-api"
-version = "0.22.0"
+version = "0.23.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "bitstring" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/88/6e/6eb10756577d48120a4f198ac343081c5fe177a829dc775b7c222d223323/i2c_api-0.22.0.tar.gz", hash = "sha256:e35bc02e7a0136798fa0108eb985771826c3b18d6a01086e89dc1091e3905414", size = 11130, upload-time = "2026-11-25T16:46:06.389Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/83/33/04a567dd852f5ce6f392c641fdf7bf4a1ac82ba18e1ec195282ee26dbd31/i2c_api-0.23.0.tar.gz", hash = "sha256:a9e1be322687364e25c18a63876893d816d6bfc53dbb6ee0902a2d931bcaf3ef", size = 11435, upload-time = "2026-12-06T18:19:17.351Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/be/ee/7d6ecc4e4fe3902b598a5bf888b369b53883c902a9340a1bf9fd58c9348e/i2c_api-0.22.0-py3-none-any.whl", hash = "sha256:18d201a26c19a9cf823bfe0222062469e19b6161bf2e8ba099612fbb8c3d8ef5", size = 11125, upload-time = "2026-11-25T16:46:05.568Z" },
+    { url = "https://files.pythonhosted.org/packages/d7/99/69adf8f9cb166bf3dc5c5e06cb95153bee46b514370d09c86fc6012e5421/i2c_api-0.23.0-py3-none-any.whl", hash = "sha256:b4fea1596341f310f8232c3114e0e08537796158cefb1df8e8b213c9831f0b98", size = 11269, upload-time = "2026-12-06T18:19:15.904Z" },
 ]
 
 [[package]]
 name = "i2c-drivers"
-version = "0.2.1"
+version = "0.2.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "bitstring" },
@@ -272,9 +268,9 @@ dependencies = [
     { name = "i2cdriver" },
     { name = "pyftdi" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/07/7b/ba0ada86e59a8e184c7619f0d3760ce5a266f3424fba66037392e977ecdd/i2c_drivers-0.2.1.tar.gz", hash = "sha256:110b1ec46b00b5d6538f023b350df56d9fc3681a377c3fa427437fe17ac2abfa", size = 7101, upload-time = "2026-11-25T17:02:53.015Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a6/28/84a34aa0e21cf7284e3d47b54bd4f28cf09814bf66dd5e2c14f680479848/i2c_drivers-0.2.2.tar.gz", hash = "sha256:0a8783619d29897f1dc5a098ae2b8ed1e90afba4d8efc4152b5115279c4b9b8b", size = 7380, upload-time = "2026-12-06T20:20:49.226Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a2/22/f5a22c4681bf7a6f1471c93fed207164bcb8a9734be050dac4efa7016daa/i2c_drivers-0.2.1-py3-none-any.whl", hash = "sha256:01732e70cf955983d117a5ff9fe45d8e2218e9fd95c62c122aec2c33a082f9ae", size = 7435, upload-time = "2026-11-25T17:02:52.109Z" },
+    { url = "https://files.pythonhosted.org/packages/a8/19/f718bcc95035df8a9b3c7896d87c264f40e38efde21835e58fa184b600eb/i2c_drivers-0.2.2-py3-none-any.whl", hash = "sha256:1bd0eb6c9c304003fb8ce11207efe3aa4059f2b50da0dc0b96c10e0950725f49", size = 7571, upload-time = "2026-12-06T20:20:48.349Z" },
 ]
 
 [[package]]
@@ -282,6 +278,7 @@ name = "i2cc"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "easymcp2221" },
     { name = "i2c-api" },
     { name = "i2c-drivers" },
     { name = "pyside6" },
@@ -304,8 +301,9 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "i2c-api", specifier = ">=0.22.0,<2.0.0" },
-    { name = "i2c-drivers", specifier = ">=0.2.1,<2.0.0" },
+    { name = "easymcp2221", git = "https://github.com/electronicayciencia/EasyMCP2221.git?rev=7babffb025d9e006b2c448911b9bf9089b51cdb9" },
+    { name = "i2c-api", specifier = ">=0.23.0,<2.0.0" },
+    { name = "i2c-drivers", specifier = ">=0.2.2,<2.0.0" },
     { name = "pyside6", specifier = "==6.11.2" },
     { name = "pytide6", git = "https://github.com/priimak/PyTide6.git?rev=v0.25.4" },
     { name = "qppte", specifier = ">=0.7.3" },

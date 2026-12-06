@@ -48,6 +48,9 @@ class DongleSelectorDialog(Prompt[bool]):
                 app.show_error("You must select port for this type of dongle.")
             else:
                 try:
+                    if app.i2c_master.value is not None:
+                        # close connection for the previous dongle
+                        app.i2c_master.value.close()
                     app.i2c_master.value = dongle_ref.new_i2c_master(com_port, app.i2c_logger)
                     app.persistence.config.set_value(
                         "last_selected_device", {"make_and_model": self.dongle_id.value, "port": com_port}

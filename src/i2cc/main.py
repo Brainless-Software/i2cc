@@ -1,5 +1,6 @@
 import sys
 import traceback
+from contextlib import suppress
 from dataclasses import asdict
 from importlib import resources
 from typing import override
@@ -165,6 +166,12 @@ class I2CDriverWindow(MainWindow):
         self.custom_commands_panel.save_state()
 
         self.app.project.save()
+
+        # close connection to currently connected dongle; ignore all errors
+        with suppress(BaseException):
+            if self.app.i2c_master.value is not None:
+                self.app.i2c_master.value.close()
+
         event.accept()
 
     def restore(self):

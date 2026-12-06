@@ -56,7 +56,7 @@ class DongleMenu(QMenu):
     def __init__(self, parent: QMenuBar, app: App):
         super().__init__("&Dongle", parent)
         self.addAction("&Connect", partial(select_dongle, app))
-        self.addAction("&Reset Dongle")
+        self.addAction("&Reset Dongle", app.reset_i2c_master)
 
 
 class ViewMenu(QMenu):
