@@ -100,7 +100,6 @@ class ActionsModel(
             self.actions_to_display.clear()
             if char_filter == []:
                 self.actions_to_display = ACTIONS.copy()
-                self.endResetModel()
                 post_filter_action()
                 return
 
