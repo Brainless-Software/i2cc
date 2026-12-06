@@ -11,12 +11,12 @@ dependencies = [
     "usb-monitor",
     "pyside6==6.11.2",
     "requests>=2.34.2",
-    "qppte>=0.7.2",
     "pytide6",
     "sprats",
     "i2c-api>=0.22.0, < 2.0.0",
     "i2c-drivers>=0.2.1, < 2.0.0",
     "rgscore>=0.16.0",
+    "qppte>=0.7.3",
 ]
 
 [project.scripts]

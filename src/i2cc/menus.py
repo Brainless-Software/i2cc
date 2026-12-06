@@ -16,7 +16,7 @@ from i2cc.project.projects_gui import (
     RenameProjectDialog,
     SaveAsProjectDialog,
 )
-from i2cc.settings_dialog import SettingDialog
+from i2cc.settings_dialog import SettingsDialog
 
 
 class FileMenu(QMenu):
@@ -47,7 +47,7 @@ class FileMenu(QMenu):
         self.addSeparator()
         self.addAction("&Clear history", app.clear_history)
         self.addSeparator()
-        self.addAction("S&ettings", lambda: SettingDialog(app).exec())
+        self.addAction("S&ettings", lambda: SettingsDialog(app).exec())
         self.addSeparator()
         self.addAction("&Quit", lambda: app.exit_application[0]())
 

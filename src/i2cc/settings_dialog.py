@@ -31,7 +31,7 @@ class GroupsModel(
         return self.groups[index.row()] if index.isValid() and role == Qt.ItemDataRole.DisplayRole else None
 
 
-class SettingDialog(Dialog):
+class SettingsDialog(Dialog):
     def __init__(
         self,
         app: App,
