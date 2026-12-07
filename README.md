@@ -4,7 +4,7 @@
 
 GUI for interfacing with I2C devices
 
-For official documentation see this page "[I2C Commander](https://priimak.github.io/i2cc/)".
+For official documentation see this page "[I2C Commander](https://brainless-software.github.io/i2cc/)".
 
 ## Development
 
