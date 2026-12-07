@@ -72,7 +72,7 @@ class CodeEditor(QPythonPlainTextEdit):
         super().keyPressEvent(event)
 
         if key == Qt.Key.Key_Period:
-            txt = self.textCursor().block().text()[0 : self.textCursor().columnNumber()]
+            txt = self.textCursor().block().text()[0 : self.textCursor().positionInBlock()]
             if txt.endswith("dut.") or txt.endswith("regList."):
                 # show popup selector for registers and fields
                 pos = self.viewport().mapToGlobal(self.cursorRect().topLeft())

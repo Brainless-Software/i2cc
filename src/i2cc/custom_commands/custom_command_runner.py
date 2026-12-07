@@ -20,6 +20,9 @@ class CommandRunner:
         def exit_eval():
             raise EvalExit()
 
+        def addr(r) -> int:
+            return r._FieldModelAccessor__register.address
+
         self.gg = {
             "read": read,
             "write": write,
@@ -29,6 +32,7 @@ class CommandRunner:
             "i2c": I2CTransactionBuilder(self.app.i2c, default_device_address=self.app.device_address),
             "Variable": Variable,
             "exit": exit_eval,
+            "addr": addr,
             "show": mk_show_func(),
             "U": U,
             "S": S,
