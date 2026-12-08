@@ -6,12 +6,20 @@ pressure sensor. Here is a picture of the _I2CDriver_ dongle and the _BMP581_ br
 
 ![](images/dongle-and-device.png)
 
-Now lets open _I2CC_ application. It should look like so:
+Now lets open _I2CC_ application. This first time you open you will
+be prompted to configure i2c dongle.
+
+![](images/i2cc-welcome-window.png)
+
+We will then proceed to connect to the dongle (in our case I2CDriver one)
+
+![](images/dongle-connect-window.png)
+
+Now we are ready to use _I2C Commander_.
 
 ![](images/default-window.png)
 
-In the lower right corner you can see that I2C dongle is connected on serial port `/dev/ttyUSB0`. If nothing is shown,
-that means that you do not have a dongle connected or recognized by the host computer.
+In the lower right corner you can see that we are using I2CDriver dongle connected on serial port `/dev/ttyUSB0`. 
 
 ![](images/serial-port-to-dongle.png)
 
@@ -21,7 +29,7 @@ Clicking on _Scan_ button will perform scan for devices on I2C bus at which poin
 
 Application always operates within the context of some project. Project **_default_** is, well, the default project. It 
 is created the first time you run I2CC, and it cannot be deleted. Other user-defined projects can be deleted at will.
-Almost everything you see on the screen is automatically saved in the open project, including window geometry,
+Almost everything you see on the screen is automatically saved in the opened project, including window geometry,
 registers read values, custom commands, and so on. Thus, when you close and then reopen the application again you should 
 see almost exactly what you saw when you closed it. A new project can be created by going to menu "_File_" => "_New Project_
 ".
@@ -31,7 +39,7 @@ Currently active project is shown in the left lower corner.
 ![](images/where-is-project.png)
 
 Clock speed by default is 100 KHz, but you can select higher value in `Speed` drop down box. Note that at higher speeds
-you may need to lower value of the pullup resistor.
+you may need to lower value of the pullup resistor. Different dongles may support different clock speeds and pullup resistor values.
 
 ![](images/speed-and-pullup.png)
 
@@ -53,6 +61,8 @@ and `P` represent start and stop condition respectively.
 `R` that we are reading from the slave device. `Ack` is acknowledgment from either device. Unlikely `Nack` can also
 happen and it will appear in bright red. You can find more about details of how data is transferred on the wire in
 "[A Basic Guide to I2C](https://www.ti.com/lit/an/sbaa565/sbaa565.pdf)", pdf document maintained by Texas Instruments.
+
+FIX ME:
 
 Let's parse out this particular transaction. Going from left to right transaction opens with start condition `S`
 followed by a slave device address `1000111`, which in hex is 0x47, exactly what you see in the dropdown box for the
@@ -85,8 +95,7 @@ At the bottom you will see raw bit-by-bit transaction.
 
 ![](images/write-register-transaction-data.png)
 
-The reason it is so long is that we combine it with read for the same register, which allows us to place register value
-into results panel.
+Written value is also shown in the results panel for this register.
 
 ![](images/write-register-results.png)
 
