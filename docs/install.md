@@ -29,11 +29,6 @@ First install `uv` command line tool
 Once `uv` is installed open a PowerShell window on Windows or Terminal on Linux or macOS and type
 
 ```commandline
-```
-
-Once `uv` is installed run
-
-```commandline
 uv tool install --force git+https://github.com/priimak/i2cc.git@release
 ```
 
@@ -45,4 +40,4 @@ If newer version of I2C Commander is available then you can upgrade your previou
 uv tool upgrade i2cc
 ```
 
-To run _I2C Commander_ simply open PowerShell/Terminal window type `i2cc` and press `Enter`.
+To run _I2C Commander_ simply open PowerShell/Terminal window, type `i2cc` and press `Enter`.

@@ -434,5 +434,5 @@ class AboutDialog(Dialog):
 
     def paintEvent(self, event: QPaintEvent, /) -> None:
         painter = QPainter(self)
-        painter.drawPixmap(self.rect(), QPixmap(resources.files("images").joinpath("about.png")))
+        painter.drawPixmap(self.rect(), QPixmap(resources.files("i2cc").joinpath("images/about.png")))
         super().paintEvent(event)

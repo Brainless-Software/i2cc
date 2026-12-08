@@ -7,6 +7,7 @@ theme:
     images/i2cc-logo.png
   features:
     - navigation.sections
+    - content.code.copy
 
 # Markdown extensions
 markdown_extensions:

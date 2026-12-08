@@ -225,7 +225,7 @@ class I2CDriverWindow(MainWindow):
 
 def main():
     app = QApplication(sys.argv)
-    app.setWindowIcon(QtGui.QIcon(QtGui.QPixmap(resources.files("images").joinpath("i2cc-logo.png"))))
+    app.setWindowIcon(QtGui.QIcon(QtGui.QPixmap(resources.files("i2cc").joinpath("images/i2cc-logo.png"))))
 
     persistence = AppPersistence(
         app_name="i2cc",
