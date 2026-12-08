@@ -238,6 +238,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -254,6 +272,47 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#download-executable-binary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Download executable binary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#installing-with-python-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Installing with Python tools
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -387,6 +446,36 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#download-executable-binary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Download executable binary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#installing-with-python-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Installing with Python tools
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -403,20 +492,40 @@
 
 
 <h1 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h1>
-<p><em>I2C Commander</em> application is written in pure python 3.13 and can be installed on Windows, Mac or Linux. Snippets below address 
-Windows installation.</p>
-<p>Open PowerShell window and install <code>uv</code> (application for managing python and python based applications). You can skip 
-this step if <code>uv</code> is already installed.</p>
-<div class="highlight"><pre><span></span><code>winget install --id=astral-sh.uv  -e
+<p><em>I2C Commander</em> application is written in pure python 3.13 and can be installed on Windows, Mac or Linux. There are two ways to install it. </p>
+<h3 id="download-executable-binary">Download executable binary<a class="headerlink" href="#download-executable-binary" title="Permanent link">&para;</a></h3>
+<p>First you can download latest binary from
+github release page <a href="https://github.com/Brainless-Software/i2cc/releases">i2cc/releases</a>. 
+At the moment the only available is AppImage for Linux computers running on x86_64.</p>
+<ul>
+<li><a href="https://github.com/Brainless-Software/i2cc/releases/download/v1.0.0/i2cc-1.0.0-linux-x86_64.AppImage">i2cc-1.0.0-linux-x86_64.AppImage</a></li>
+</ul>
+<h3 id="installing-with-python-tools">Installing with Python tools<a class="headerlink" href="#installing-with-python-tools" title="Permanent link">&para;</a></h3>
+<p>If executable binary is not available you can install Python tools and use them to install i2cc application.</p>
+<p>First install <code>uv</code> command line tool</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">macOS and Linux</label><label for="__tabbed_1_2">Windows</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code>curl -LsSf https://astral.sh/uv/install.sh | sh
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code>powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>Once <code>uv</code> is installed open a PowerShell window on Windows or Terminal on Linux or macOS and type</p>
+<div class="highlight"><pre><span></span><code>
 </code></pre></div>
 <p>Once <code>uv</code> is installed run</p>
-<div class="highlight"><pre><span></span><code>uv tool install --cache-dir .cache -p 3.13 --force git+https://github.com/priimak/i2cc.git@release
+<div class="highlight"><pre><span></span><code>uv tool install --force git+https://github.com/priimak/i2cc.git@release
 </code></pre></div>
 <p>This will install latest release version of <em>I2C Commander</em> (executable i2cc.exe).</p>
-<p>If newer version of I2C Commander is available then you can upgrade your previously installed version by running following command in PowerShell window.</p>
+<p>If newer version of I2C Commander is available then you can upgrade your previously installed version by running following command in PowerShell/Terminal window.</p>
 <div class="highlight"><pre><span></span><code>uv tool upgrade i2cc
 </code></pre></div>
-<p>To run <em>I2C Commander</em> simply open PowerShell window type <code>i2cc</code> and press <code>Enter</code>.</p>
+<p>To run <em>I2C Commander</em> simply open PowerShell/Terminal window type <code>i2cc</code> and press <code>Enter</code>.</p>
 
 
 
