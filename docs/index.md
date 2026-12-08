@@ -22,8 +22,8 @@ calibration, and so on.
 ![](images/i2c-levels.png)
 
 I2C Commander is a GUI application that allows you to address all three levels of abstraction when interfacing with I2C
-devices. To that end it controls generic I2C master device that can send and receive arbitrary commands on the bus. At
-the moment it uses [I²CDriver](https://i2cdriver.com/) dongle that on one end connects to the host computer over USB and
+devices. To that end it controls generic I2C master device that can send and receive arbitrary commands on the bus. In the examples here 
+it uses [I²CDriver](https://i2cdriver.com/) dongle that on one end connects to the host computer over USB and
 on the other end has pins to connect it to the I2C bus.
 
 ## Links
