@@ -11,13 +11,16 @@ dependencies = [
     "usb-monitor",
     "pyside6==6.11.2",
     "requests>=2.34.2",
-    "pytide6",
-    "sprats",
     "i2c-api>=0.23.0, < 2.0.0",
     "rgscore>=0.16.0",
     "qppte>=0.7.3",
     "i2c-drivers>=0.2.3",
+    "pytide6>=0.26.1",
 ]
+
+[project.urls]
+Homepage = "https://brainless-software.github.io/i2cc"
+Repository = "https://github.com/Brainless-Software/i2cc"
 
 [project.scripts]
 i2cc = "i2cc.main:main"
@@ -46,10 +49,6 @@ select = [
     "B", # flake8-bugbear
     "I", # isort
 ]
-
-[tool.uv.sources]
-pytide6 = { git = "https://github.com/priimak/PyTide6.git", rev = "v0.25.4" }
-sprats = { git = "https://github.com/priimak/sprats.git", rev = "v0.11.1" }
 
 [dependency-groups]
 dev = [

@@ -22,9 +22,9 @@ from pytide6 import (
     W,
     set_geometry,
 )
+from pytide6.config import AppPersistence
 from pytide6.palette import Palette
 from qppte import Settings
-from sprats.config import AppPersistence
 
 from i2cc.app import App
 from i2cc.commands_panel import CommandsPanel

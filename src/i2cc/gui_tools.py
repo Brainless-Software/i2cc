@@ -27,8 +27,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 from pytide6 import Dialog, HBoxPanel, Label, PushButton, VBoxLayout, VBoxPanel, W
+from pytide6.collections import Variable
 from pytide6.inputs import LineEdit
-from sprats.collections import Variable
 
 from i2cc import __version__
 from i2cc.app import App

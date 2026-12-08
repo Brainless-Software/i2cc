@@ -19,8 +19,8 @@ from PySide6.QtWidgets import (
     QMessageBox,
 )
 from pytide6 import Dialog, HBoxPanel, Label, Prompt, RichTextLabel, VBoxLayout, W
+from pytide6.collections import NonNullableVariable, Variable
 from pytide6.inputs import LineEdit
-from sprats.collections import NonNullableVariable, Variable
 
 from i2cc.app import App
 from i2cc.gui_tools import (

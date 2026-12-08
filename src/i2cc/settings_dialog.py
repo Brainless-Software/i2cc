@@ -5,8 +5,8 @@ from PySide6.QtCore import QModelIndex, QPersistentModelIndex
 from PySide6.QtGui import QFont, QFontDatabase, QFontMetrics, Qt
 from PySide6.QtWidgets import QPlainTextEdit
 from pytide6 import ComboBox, Dialog, HBoxLayout, HBoxPanel, Label, VBoxPanel, W
+from pytide6.collections import Variable
 from qppte import QPythonPlainTextSettings, Settings
-from sprats.collections import Variable
 
 from i2cc.app import App
 from i2cc.gui_tools import (

@@ -1,7 +1,7 @@
 from PySide6.QtGui import QPalette
 from pytide6 import ComboBox, HBoxPanel, Label, Prompt, VBoxLayout, W
+from pytide6.collections import Variable
 from pytide6.palette import Palette
-from sprats.collections import Variable
 
 from i2cc.app import App
 from i2cc.dongles.dongles import SUPPORTED_DONGLES, SUPPORTED_DONGLES_DICT

@@ -18,11 +18,11 @@ from pytide6 import (
     VBoxPanel,
     W,
 )
+from pytide6.collections import Variable
 from pytide6.frame import HorizonalLine
 from pytide6.inputs import LineEdit
 from rgscore import BinaryCodedDecimal, EnumValue, FieldDef, FixedPointNumber, Register
 from rgscore.model.register import enum_value_name_re
-from sprats.collections import Variable
 
 from i2cc.app import App
 from i2cc.gui_tools import ModalLineTextInputDialog, XButton

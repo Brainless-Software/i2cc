@@ -7,10 +7,10 @@ from i2c_api import I2CLogger, I2CMaster
 from i2c_api.log import I2CTransactionElement
 from i2c_api.master import DummyI2CMaster
 from PySide6.QtWidgets import QApplication, QFileDialog, QMainWindow, QMessageBox
+from pytide6.collections import Variable
+from pytide6.config import AppPersistence
 from qppte import Settings
 from rgscore import Register
-from sprats.collections import Variable
-from sprats.config import AppPersistence
 
 from i2cc.dongles.dongles import SUPPORTED_DONGLES_DICT
 from i2cc.i2c_op_thread import HighlightOff, I2COpThread, ReadRegister, WriteRegister

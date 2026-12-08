@@ -3,8 +3,8 @@ import traceback
 from contextlib import redirect_stderr, redirect_stdout
 
 from i2c_api import I2CTransactionBuilder
+from pytide6.collections import Variable
 from rgscore import RLinkI2C, S, U, read, write
-from sprats.collections import Variable
 
 from i2cc.app import App
 from i2cc.custom_commands.show_func import mk_show_func

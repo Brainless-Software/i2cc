@@ -10,10 +10,10 @@ from PySide6.QtCore import QModelIndex, QPersistentModelIndex
 from PySide6.QtGui import QAction, QCloseEvent, QKeyEvent, Qt
 from PySide6.QtWidgets import QDialog
 from pytide6 import Dialog, HBoxPanel, Label, VBoxLayout, W
+from pytide6.collections import Variable
 from pytide6.frame import HorizonalLine
 from pytide6.inputs import LineEdit
 from qppte import QPythonPlainTextEdit, QPythonPlainTextWidget
-from sprats.collections import Variable
 
 from i2cc.app import App
 from i2cc.custom_commands.custom_command_runner import CommandRunner

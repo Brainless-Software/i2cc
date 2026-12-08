@@ -1,9 +1,9 @@
 from i2c_api import I2CMaster
 from PySide6.QtWidgets import QMessageBox
 from pytide6 import ComboBox, Dialog, HBoxPanel, Label, VBoxLayout, VBoxPanel, W
+from pytide6.collections import Variable
 from pytide6.frame import HorizonalLine
 from pytide6.inputs import LineEdit
-from sprats.collections import Variable
 
 from i2cc.app import App
 from i2cc.gui_tools import XButton

@@ -3,9 +3,9 @@ from typing import Callable
 from PySide6.QtGui import QDoubleValidator, QIntValidator
 from PySide6.QtWidgets import QWidget
 from pytide6 import CheckBox, ComboBox, Dialog, HBoxPanel, Label, VBoxLayout, W
+from pytide6.collections import Variable
 from pytide6.frame import HorizonalLine
 from pytide6.inputs import LineEdit
-from sprats.collections import Variable
 
 from i2cc.app import App
 from i2cc.gui_tools import ModalMessageDialog, XButton
