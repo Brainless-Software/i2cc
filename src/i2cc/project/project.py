@@ -241,6 +241,9 @@ class Project:
         self.name = name
         new_dir = (self.dir.parent / name).absolute()
         self.dir = self.dir.rename(new_dir)
+
+        self.commands_history.db.close()
+        self.commands_history = CommandsHistory(self.dir / "commands_history.db")
         return old_name
 
     def export_to_file(self, file_out: Path | str, override_if_exists: bool):
