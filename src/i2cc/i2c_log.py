@@ -10,9 +10,9 @@ from i2c_api.log import (
     WRITE,
     I2CTransactionElement,
 )
-from pytide6 import RichTextLabel
-
-from i2cc.app import App
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QTextCursor
+from PySide6.QtWidgets import QSizePolicy, QTextEdit
 
 
 def i2c_log_message_to_str(e: I2CTransactionElement) -> str:
@@ -39,13 +39,43 @@ def i2c_log_message_to_str(e: I2CTransactionElement) -> str:
             return ""
 
 
-class LogLineLabel(RichTextLabel):
-    def __init__(self):
-        super().__init__("<em>Last I2C operation:</em>", css=App.css.LogLineLabel)
+class LogLineLabel(QTextEdit):
+    append_i2c_log_message = Signal(str)
 
-    def set_log_message(self, log_message: str):
-        self.setText(log_message)
+    def __init__(self):
+        super().__init__()
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setLineWrapMode(QTextEdit.LineWrapMode.NoWrap)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.setAcceptRichText(True)
+        self.setReadOnly(True)
+
+        # Calculate exact single-line height
+        margins = self.contentsMargins()
+        single_line_height = (
+            self.fontMetrics().lineSpacing()
+            + (int(self.document().documentMargin()) * 2)
+            + margins.top()
+            + margins.bottom()
+            + self.frameWidth() * 2
+        )
+        self.setFixedHeight(single_line_height)
+        self.setText("<em>Last I2C operation:</em>")
+        self.log_messages = []
+
+        self.append_i2c_log_message.connect(self.setText)
+
+    def setText(self, text: str, /) -> None:
+        super().setText(text)
+        self.moveCursor(QTextCursor.MoveOperation.End)
+        self.ensureCursorVisible()
 
     def set_i2c_log_message(self, log_message: list[I2CTransactionElement]):
-        join = " ".join([i2c_log_message_to_str(e) for e in log_message])
-        self.setText(join)
+        self.log_messages.append(log_message)
+        if len(self.log_messages) > 4:
+            self.log_messages = self.log_messages[-4:]
+        message = "<span style='background-color: white; color: black;'> ￭ </span>".join(
+            [" ".join([i2c_log_message_to_str(e) for e in lm]) for lm in self.log_messages]
+        )
+        self.append_i2c_log_message.emit(message)
