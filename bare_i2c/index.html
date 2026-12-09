@@ -9,7 +9,7 @@
       
       
       
-        <link rel="prev" href="../install/">
+        <link rel="prev" href="../first_time_starting/">
       
       
         <link rel="next" href="../register_i2c/">
@@ -237,6 +237,33 @@
     
   
     Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../first_time_starting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    First time use
   
 
     
@@ -514,19 +541,6 @@
 
 
 <h1 id="sending-and-receiving-low-level-i2c-commands">Sending and Receiving low level I2C commands.<a class="headerlink" href="#sending-and-receiving-low-level-i2c-commands" title="Permanent link">&para;</a></h1>
-<p>In this tutorial we will walk through an example of communicating with the
-<a href="https://www.bosch-sensortec.com/en/products/environmental-sensors/pressure-sensors/bmp581">BMP581</a>, temperature and
-pressure sensor. Here is a picture of the <em>I2CDriver</em> dongle and the <em>BMP581</em> breakout board connected together.</p>
-<p><img alt="" src="../images/dongle-and-device.png" /></p>
-<p>Now lets open <em>I2CC</em> application. This first time you open you will
-be prompted to configure i2c dongle.</p>
-<p><img alt="" src="../images/i2cc-welcome-window.png" /></p>
-<p>We will then proceed to connect to the dongle (in our case I2CDriver one)</p>
-<p><img alt="" src="../images/dongle-connect-window.png" /></p>
-<p>Now we are ready to use <em>I2C Commander</em>.</p>
-<p><img alt="" src="../images/default-window.png" /></p>
-<p>In the lower right corner you can see that we are using I2CDriver dongle connected on serial port <code>/dev/ttyUSB0</code>. </p>
-<p><img alt="" src="../images/serial-port-to-dongle.png" /></p>
 <p>Clicking on <em>Scan</em> button will perform scan for devices on I2C bus at which point they will appear in the dropdown box.</p>
 <p><img alt="" src="../images/scan.png" /></p>
 <p>Application always operates within the context of some project. Project <strong><em>default</em></strong> is, well, the default project. It 
@@ -546,7 +560,7 @@ temperature and pressure sensor. Register at address 0x01 holds ASIC ID which ac
 <code>0b01010000</code>. So, enter <code>1</code> into <em>Addr:</em> field and click <code>Read Register</code> or simply press <code>Enter</code>. Note, that values in
 <em>Addr:</em> field are always interpreted as hexadecimal. You can also enter them with <code>0x</code> prefix to make it more explicit.</p>
 <p><img alt="" src="../images/read-register-input.png" /></p>
-<p>As a result at the bottom of the window you will see exact bits exchanged in the transaction between master and slave.</p>
+<p>As a result at the bottom of the window you will see exact bits exchanged in the transactions between master and slave.</p>
 <p><img alt="" src="../images/read-register-transaction-data.png" /></p>
 <p>Highlighted in yellow are bits that were sent from master to the slave and in pink from slave to the master. Letters <code>S</code>
 and <code>P</code> represent start and stop condition respectively.
@@ -554,17 +568,17 @@ and <code>P</code> represent start and stop condition respectively.
 <code>R</code> that we are reading from the slave device. <code>Ack</code> is acknowledgment from either device. Unlikely <code>Nack</code> can also
 happen and it will appear in bright red. You can find more about details of how data is transferred on the wire in
 "<a href="https://www.ti.com/lit/an/sbaa565/sbaa565.pdf">A Basic Guide to I2C</a>", pdf document maintained by Texas Instruments.</p>
-<p>FIX ME:</p>
+<p>First lets note that register read operation was not done in one single transaction but in two. The reason for that is that since some devices do not support <code>Sr</code> restart condition we are trying to accommodate this lowest common denominator. That is not to say that you as a user cannot perform transactions with restart condition. You can and that will be described later in the documentation. </p>
 <p>Let's parse out this particular transaction. Going from left to right transaction opens with start condition <code>S</code>
 followed by a slave device address <code>1000111</code>, which in hex is 0x47, exactly what you see in the dropdown box for the
 "<em>I2C Device Address</em>" after you clicked on the "<em>Scan</em>" button. This address is 7 bits wide, and it is followed by a
 bit <code>W</code> indicating that master intends to write something to a slave device. Slave responded with <code>Ack</code> and master then
-sends one full byte <code>00000001</code>. This is the address of the register that we intend to read. Then we see <code>Sr</code>, a restart
+sends one full byte <code>00000001</code>. This is the address of the register that we intend to read. Then we see <code>P</code> indicating stop condition which concludes this transaction. To visually separate transactions we also show <code>￭</code> spacer. Then we see <code>P</code>, a new start
 condition followed again by a slave device address <code>1000111</code>, now followed by a read bit
 <code>R</code>. Slave responds with <code>Ack</code> and then master releases data line allowing slave to drive it. Master, however, continues
 to drive clock line. Slave then responds with <code>01010000</code> byte, now that it is driving data line while master is
 listening. In turn, master responds with <code>Ack</code> and a stop condition <code>P</code>, at which point it stops driving both the clock
-and the data lines. This concludes the transaction.</p>
+and the data lines. This concludes reading register operation consisting of two transactions.</p>
 <p>In the left most panel you will see results of reading that register. Both in hex and binary.</p>
 <p><img alt="" src="../images/read-register-results.png" /></p>
 <p>Indeed, you can see that value of this register is <code>0b01010000</code> as per the specification for this device.</p>
