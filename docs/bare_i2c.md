@@ -1,28 +1,5 @@
 # Sending and Receiving low level I2C commands.
 
-In this tutorial we will walk through an example of communicating with the
-[BMP581](https://www.bosch-sensortec.com/en/products/environmental-sensors/pressure-sensors/bmp581), temperature and
-pressure sensor. Here is a picture of the _I2CDriver_ dongle and the _BMP581_ breakout board connected together.
-
-![](images/dongle-and-device.png)
-
-Now lets open _I2CC_ application. This first time you open you will
-be prompted to configure i2c dongle.
-
-![](images/i2cc-welcome-window.png)
-
-We will then proceed to connect to the dongle (in our case I2CDriver one)
-
-![](images/dongle-connect-window.png)
-
-Now we are ready to use _I2C Commander_.
-
-![](images/default-window.png)
-
-In the lower right corner you can see that we are using I2CDriver dongle connected on serial port `/dev/ttyUSB0`. 
-
-![](images/serial-port-to-dongle.png)
-
 Clicking on _Scan_ button will perform scan for devices on I2C bus at which point they will appear in the dropdown box.
 
 ![](images/scan.png)
@@ -51,7 +28,7 @@ _Addr:_ field are always interpreted as hexadecimal. You can also enter them wit
 
 ![](images/read-register-input.png)
 
-As a result at the bottom of the window you will see exact bits exchanged in the transaction between master and slave.
+As a result at the bottom of the window you will see exact bits exchanged in the transactions between master and slave.
 
 ![](images/read-register-transaction-data.png)
 
@@ -62,18 +39,18 @@ and `P` represent start and stop condition respectively.
 happen and it will appear in bright red. You can find more about details of how data is transferred on the wire in
 "[A Basic Guide to I2C](https://www.ti.com/lit/an/sbaa565/sbaa565.pdf)", pdf document maintained by Texas Instruments.
 
-FIX ME:
+First lets note that register read operation was not done in one single transaction but in two. The reason for that is that since some devices do not support `Sr` restart condition we are trying to accommodate this lowest common denominator. That is not to say that you as a user cannot perform transactions with restart condition. You can and that will be described later in the documentation. 
 
 Let's parse out this particular transaction. Going from left to right transaction opens with start condition `S`
 followed by a slave device address `1000111`, which in hex is 0x47, exactly what you see in the dropdown box for the
 "_I2C Device Address_" after you clicked on the "_Scan_" button. This address is 7 bits wide, and it is followed by a
 bit `W` indicating that master intends to write something to a slave device. Slave responded with `Ack` and master then
-sends one full byte `00000001`. This is the address of the register that we intend to read. Then we see `Sr`, a restart
+sends one full byte `00000001`. This is the address of the register that we intend to read. Then we see `P` indicating stop condition which concludes this transaction. To visually separate transactions we also show `￭` spacer. Then we see `P`, a new start
 condition followed again by a slave device address `1000111`, now followed by a read bit
 `R`. Slave responds with `Ack` and then master releases data line allowing slave to drive it. Master, however, continues
 to drive clock line. Slave then responds with `01010000` byte, now that it is driving data line while master is
 listening. In turn, master responds with `Ack` and a stop condition `P`, at which point it stops driving both the clock
-and the data lines. This concludes the transaction.
+and the data lines. This concludes reading register operation consisting of two transactions.
 
 In the left most panel you will see results of reading that register. Both in hex and binary.
 

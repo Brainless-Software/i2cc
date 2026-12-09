@@ -22,6 +22,7 @@ markdown_extensions:
 nav:
   - "Introduction": "index.md"
   - "Installation": "install.md"
+  - "First time use": "first_time_starting.md"
   - "Low level access": "bare_i2c.md"
   - "Register model level access": "register_i2c.md"
   - "High level programming": "high_level_i2c.md"
