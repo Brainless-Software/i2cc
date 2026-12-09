@@ -46,7 +46,7 @@ class Action:
 
 ACTIONS = [
     Action("Create new project", lambda app: NewProjectDialog(app).exec()),
-    Action("Define new custom action/command", lambda app: CustomCommandsEditor(app, cmd=None).exec()),
+    Action("Define new custom action/command", lambda app: CustomCommandsEditor(app, cmd=None).show()),
     Action("Define new register", lambda app: NewRegDefDialog(app).exec()),
     Action("Delete currently active project", lambda app: DeleteProjectDialog(app, app.project.name).exec()),
     Action("Download official project", lambda app: DownloadProjectDialog(app).exec()),

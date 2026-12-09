@@ -132,7 +132,7 @@ class I2CDriverWindow(MainWindow):
         self.main_menu_bar = self.setMenuBar(MainMenuBar(self.app, dialogs_parent=self))
         self.setPalette(Palette(QtGui.QPalette.ColorRole.Window, App.colors.background_main_window))
         self.main_menu_bar.setPalette(Palette(QtGui.QPalette.ColorRole.Window, App.colors.background_common))
-        self.app.exit_application[0] = self.exit_application
+        self.app.exit_application[0] = self.close
 
     def keyPressEvent(self, event: QtGui.QKeyEvent, /) -> None:
         if event.key() == Qt.Key.Key_A and event.modifiers() == (
@@ -141,9 +141,6 @@ class I2CDriverWindow(MainWindow):
             FindActionDialog(self.app).exec()
         else:
             super().keyPressEvent(event)
-
-    def exit_application(self):
-        self.close()
 
     @override
     def closeEvent(self, event: QCloseEvent):
@@ -173,6 +170,7 @@ class I2CDriverWindow(MainWindow):
                 self.app.i2c_master.value.close()
 
         event.accept()
+        exit(0)
 
     def restore(self):
         spl_state = self.app.persistence.state.get_value("main_splitter_state")

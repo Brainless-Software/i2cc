@@ -1,4 +1,4 @@
-# Sending and Receiving low level I2C commands.
+# Basic register read and write commands.
 
 Clicking on _Scan_ button will perform scan for devices on I2C bus at which point they will appear in the dropdown box.
 

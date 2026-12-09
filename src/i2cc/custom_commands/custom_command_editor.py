@@ -7,7 +7,7 @@ from typing import Any, override
 
 from PySide6 import QtCore
 from PySide6.QtCore import QModelIndex, QPersistentModelIndex
-from PySide6.QtGui import QAction, QCloseEvent, QKeyEvent, Qt
+from PySide6.QtGui import QAction, QCloseEvent, QKeyEvent, QResizeEvent, Qt
 from PySide6.QtWidgets import QDialog
 from pytide6 import Dialog, HBoxPanel, Label, VBoxLayout, W
 from pytide6.collections import Variable
@@ -60,6 +60,14 @@ class CodeEditor(QPythonPlainTextEdit):
     @override
     def keyPressEvent(self, event: QKeyEvent) -> None:
         key = event.key()
+        if key == Qt.Key.Key_A and event.modifiers() == (
+            Qt.KeyboardModifier.ShiftModifier | Qt.KeyboardModifier.ControlModifier
+        ):
+            from i2cc.find_actions_dialog import FindActionDialog
+
+            FindActionDialog(self.app).exec()
+            return
+
         if event.type() == QtCore.QEvent.Type.KeyPress and key in [Qt.Key.Key_Enter, Qt.Key.Key_Return]:
             match event.modifiers():
                 case Qt.KeyboardModifier.ControlModifier:
@@ -208,9 +216,9 @@ class HistoryDialog(Dialog):
 class CustomCommandsEditor(Dialog):
     def __init__(self, app: App, cmd: CustomCommand | None, new_command: bool = False):
         super().__init__(
-            app.main_window,
-            windowTitle="Create Custom Command" if cmd is None else "Edit Custom Command",
-            modal=True,
+            None,
+            windowTitle="Create Custom Command" if cmd is None else f"Edit Custom Command [{cmd.label}]",
+            modal=False,
             css=App.css.CustomCommandsEditor,
         )
         self.app = app
@@ -241,7 +249,7 @@ class CustomCommandsEditor(Dialog):
 
         command_name_line_edit = LineEdit(
             reactive_variable=self.command_label,
-            with_min_width_for_text=(" " * 100),
+            with_min_width_for_text=(" " * 30),
             on_key_enter=lambda _: self.code_editor.setFocus(),
             suppress_keys=[Qt.Key.Key_Escape],
             font=self.code_editor.font(),
@@ -276,6 +284,25 @@ class CustomCommandsEditor(Dialog):
         run_action.triggered.connect(self.run_command)
         self.addAction(run_action)
 
+        width = self.app.persistence.state.get_value("editor.width", -1)
+        height = self.app.persistence.state.get_value("editor.height", -1)
+        if width != -1 and height != -1:
+            self.resize(QtCore.QSize(width, height))
+
+    def resizeEvent(self, e: QResizeEvent, /) -> None:
+        super().resizeEvent(e)
+        size = e.size()
+        self.app.persistence.state.set_value("editor.width", size.width())
+        self.app.persistence.state.set_value("editor.height", size.height())
+
+    def show(self, /) -> None:
+        super().show()
+        self.app.command_editors[id(self)] = self
+
+    def closeEvent(self, e: QCloseEvent, /) -> None:
+        super().closeEvent(e)
+        del self.app.command_editors[id(self)]
+
     def run_command(self):
         try:
             code = self.code_editor.toPlainText()
@@ -303,7 +330,7 @@ class CustomCommandsEditor(Dialog):
                 self.original_cmd is None
                 or (self.original_cmd is not None and command_label != self.original_cmd.label)
             ) and command_label in self.app.project.commands_by_label:
-                self.app.show_error("Command with this name already exist. Please pick another name.")
+                self.app.show_error("Command with this name already exist. Please pick another name.", self)
                 return
 
             new_cmd = CustomCommand(

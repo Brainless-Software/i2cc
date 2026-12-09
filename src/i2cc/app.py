@@ -212,6 +212,10 @@ class App:
         self.project = self.projects.open_project(last_open_project_name)
         self._main_window = None
 
+        from i2cc.custom_commands.custom_command_editor import CustomCommandsEditor
+
+        self.command_editors: dict[int, CustomCommandsEditor] = {}
+
     def reset_i2c_master(self):
         if self.i2c_master.value is not None:
             self.i2c_master.value.reset()
@@ -428,7 +432,7 @@ class App:
             except Exception as ex:
                 self.show_error(str(ex))
 
-    def show_error(self, message) -> None:
+    def show_error(self, message, parent=None) -> None:
         from i2cc.gui_tools import ModalMessageDialog
 
-        ModalMessageDialog.error(self.main_window, message=str(message))
+        ModalMessageDialog.error(self.main_window if parent is None else parent, message=str(message))

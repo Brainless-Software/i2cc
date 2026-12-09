@@ -167,7 +167,14 @@ class CustomCommandsDialog(Dialog):
 def edit_selected_command(app: App, commands_table: ListTableView):
     match get_selected_command(app, commands_table):
         case (cmd, _):
-            CustomCommandsEditor(app, cmd).exec()
+            for e in app.command_editors.values():
+                if e.original_cmd is not None and e.original_cmd.label == cmd.label:
+                    e.showNormal()
+                    e.raise_()
+                    e.activateWindow()
+                    return
+
+            CustomCommandsEditor(app, cmd).show()
 
 
 def get_selected_command(app: App, commands_table: ListTableView) -> tuple[CustomCommand, int] | None:
@@ -397,7 +404,7 @@ class CustomCommandsPanel(VBoxPanel):
         eval_selected_command(self.app, self.commands_table)
 
     def define_new_command(self):
-        CustomCommandsEditor(self.app, cmd=None, new_command=True).exec()
+        CustomCommandsEditor(self.app, cmd=None, new_command=True).show()
 
     def delete_selected_command(self):
         match get_selected_command(self.app, self.commands_table):
