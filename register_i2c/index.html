@@ -496,71 +496,70 @@
 
 
 
-<h1 id="accessing-devices-using-high-level-register-models">Accessing devices using high level register models<a class="headerlink" href="#accessing-devices-using-high-level-register-models" title="Permanent link">&para;</a></h1>
-<p>Sending low level register read and write commands on I2C bus is useful, but registers always have clear specifications
-for their fields and how to interpret them. Here is a definition for OSR register for BMP581 chip</p>
+<h1 id="accessing-devices-using-high-level-register-models">Accessing devices using high-level register models<a class="headerlink" href="#accessing-devices-using-high-level-register-models" title="Permanent link">&para;</a></h1>
+<p>Sending low-level register read and write commands on the I2C bus is useful, but registers always have clear specifications
+for their fields and how to interpret them. Here is a definition for the OSR register for the BMP581 chip.</p>
 <p><img alt="" src="../images/bmp581-osr-register-spec.png" /></p>
-<p>Let's define this register in I2CC to enable much higher level access to this chip.</p>
-<p>But first, since we are dealing with BPM581 chip lets create project specific to this chip. We do that by going to menu
+<p>Let's define this register in I2CC to enable much higher-level access to this chip.</p>
+<p>But first, since we are dealing with the BMP581 chip, let's create a project specific to this chip. We do that by going to menu
 "<em>File</em>" =&gt; "<em>Save Project As</em>".</p>
 <p><img alt="" src="../images/save-project-as.png" /></p>
-<p>This will copy currently opened project under a new name and open it. This will be reflected in the project label in the
+<p>This will copy the currently open project under a new name and open it. This will be reflected in the project label in the
 lower left corner.</p>
 <p><img alt="" src="../images/new-project-label.png" /></p>
-<p>There are two ways to define a register. We will do first when we need to more information upfront. In the <em>RegList</em> tab
-click on "<em>Define new register</em>" button.</p>
+<p>There are two ways to define a register. We will do the first one when we need more information upfront. In the <em>RegList</em> tab, click on the "<em>Define new register</em>" button.</p>
 <p><img alt="" src="../images/define-new-register-main.png" /></p>
 <p>You will then be prompted to provide how wide is this register going to be, i.e. how many bits it will hold. The choices
-are 8, 16, 24 and 32. For our chip app registers are 8 bit wide. So we simply click "<em>Ok</em>". </p>
+are 8, 16, 24 and 32. For our chip, registers are 8-bit wide. So we simply click "<em>Ok</em>". </p>
 <p><img alt="" src="../images/define-new-register-width.png" /></p>
 <p>This will bring us to the
 next window "<em>Create new register</em>"</p>
 <p><img alt="" src="../images/define-new-register-dialog-1.png" /></p>
-<p>We enter register name <code>OSR_CONFIG</code>, address <code>0x36</code> and description and 
-click a couple of times on "<em>Add New Field</em>" button. This gives us
+<p>We enter the register name <code>OSR_CONFIG</code>, address <code>0x36</code> and description, and 
+click a couple of times on the "<em>Add New Field</em>" button. This gives us
 three, so far empty, fields. Now by clicking checkboxes on the left we 
 pick bits assigned to each field and give each field a name as per 
-manufacturer provided documentation.</p>
+manufacturer-provided documentation.</p>
 <p><img alt="" src="../images/define-new-register-dialog-2.png" /></p>
-<p>All fields above are read/write and have numeric types <code>U3.0</code>, <code>U3.0</code> and <code>U1.0</code>, i.e. they are all unsigned fixed point
-numbers with no fractional parts. This symbolic representation of fixed point numbers is know as 
-"<a href="https://en.wikipedia.org/wiki/Q_(number_format)">Q number format</a>". </p>
-<p>Clicking <code>"Desc"</code> buttons allows us to add descriptions to these fields.</p>
+<p>All fields above are read/write and have numeric types <code>U3.0</code>, <code>U3.0</code> and <code>U1.0</code>, i.e. they are all unsigned fixed-point
+numbers with no fractional parts. This symbolic representation of fixed-point numbers is known as 
+"<a href="https://en.wikipedia.org/wiki/Q_(number_format)">Q number format</a>." </p>
+<p>Clicking the <code>"Desc"</code> buttons allows us to add descriptions to these fields.</p>
 <p><img alt="" src="../images/define-new-register-field-desc.png" /></p>
-<p>By clicking on <code>"Enum"</code> button we can also define symbolic names for 
+<p>By clicking on the <code>"Enum"</code> button, we can also define symbolic names for 
 valid values for each field.</p>
 <p><img alt="" src="../images/define-new-register-enum-values.png" /></p>
-<p>Let's click "<em>Ok</em>" and now in <em>RegList</em> table you will see one entry for our newly 
+<p>Let's click "<em>Ok</em>" and now in the <em>RegList</em> table you will see one entry for our newly 
 defined register.</p>
 <p><img alt="" src="../images/register-osr-config-defined.png" /></p>
-<p>In the <em>Results</em> panel on the left entry for this register has both name and an address.
-On the right of <em>RegList</em> table there is a user readable definition for this register as well 
+<p>In the <em>Results</em> panel, the left entry for this register has both a name and an address.
+On the right of the <em>RegList</em> table there is a user-readable definition for this register as well as 
 values stored in the raw data. The reason these values are shown is that this register is present 
-in the left most <em>Results</em> table. We can reread this register by double-clicking on <em>RegList</em> row for it or 
-selecting it and clicking on "<em>Read Register</em>" button. By right mouse-clicking we can access its context menu.</p>
+in the leftmost <em>Results</em> table. We can reread this register by double-clicking on the <em>RegList</em> row for it or 
+selecting it and clicking on the "<em>Read Register</em>" button. By right mouse-clicking we can access its context menu.</p>
 <p><img alt="" src="../images/reglist-context-menu.png" /></p>
-<p>Option "<em>Read Register</em>" is first and default action for double-clicking. "<em>Delete register</em>" prompts you to confirm that you 
+<p>Option "<em>Read Register</em>" is the first and default action for double-clicking. "<em>Delete register</em>" prompts you to confirm that you 
 want to delete this register and then deletes it. Selecting "<em>Write register</em>" brings up another dialog where you 
-can enter values for each individual fields.</p>
+can enter values for each individual field.</p>
 <p><img alt="" src="../images/register-write-anime.gif" /></p>
-<p>Since all fixed point types are discrete you can cycle through them by using up and down arrow buttons to the right 
+<p>Since all fixed-point types are discrete, you can cycle through them by using up and down arrow buttons to the right 
 of each field. Alternatively when you are editing each field you can simply use up and down arrow keys on the keyboard 
 to the same effect.</p>
-<p>For fields for which enum values are defined you can also access 
-enum menu and select relevant value.</p>
+<p>For fields for which enum values are defined, you can also access 
+the enum menu and select the relevant value.</p>
 <p><img alt="" src="../images/register-write-with-enum.png" /></p>
-<p>Selecting "<em>Edit register</em>" from context menu will allow you to modify this register model.</p>
-<p>You can also create register from data already present in the register results table. </p>
+<p>Selecting "<em>Edit register</em>" from the context menu will allow you to modify this register model.</p>
+<p>You can also create a register from data already present in the register results table. </p>
 <p><img alt="" src="../images/define-new-register-from-results.png" /></p>
 <p>You can see that register width and address are automatically filled in.</p>
-<p>Once you have all registers defined there might be a lot of them. To make it easier to find them
+<p>Once you have all registers defined, there might be a lot of them. To make it easier to find them
 you can enter text in the search field above the table of registers. This will perform a dynamic 
 fuzzy search for entered characters across both, register names and their fields.</p>
 <p><img alt="" src="../images/registers-fuzzy-search.png" /></p>
 <h2 id="links">Links<a class="headerlink" href="#links" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="https://en.wikipedia.org/wiki/Fixed-point_arithmetic">Fixed-point arithmetic</a> - definition of fixed point numbers.</li>
-<li><a href="https://en.wikipedia.org/wiki/Q_(number_format)">Q number format</a> - representation that we use for fixed point numbers</li>
+<li><a href="https://en.wikipedia.org/wiki/Fixed-point_arithmetic">Fixed-point arithmetic</a> - definition of fixed-point numbers.</li>
+<li><a href="https://en.wikipedia.org/wiki/Q_(number_format)">Q number format</a> - representation that we use for fixed-point numbers.</li>
 </ul>
 
 
