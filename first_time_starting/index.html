@@ -430,25 +430,25 @@
 
 
 <h1 id="first-time-starting-i2c-commander">First time starting I2C Commander<a class="headerlink" href="#first-time-starting-i2c-commander" title="Permanent link">&para;</a></h1>
-<p>In this tutorial we will walk through an example of communicating with the
-<a href="https://www.bosch-sensortec.com/en/products/environmental-sensors/pressure-sensors/bmp581">BMP581</a>, temperature and
+<p>In this tutorial we will walk through an example of communicating with
+the <a href="https://www.bosch-sensortec.com/en/products/environmental-sensors/pressure-sensors/bmp581">BMP581</a>, temperature and
 pressure sensor. Here is a picture of the <em>I2CDriver</em> dongle and the <em>BMP581</em> breakout board connected together.</p>
 <p><img alt="" src="../images/dongle-and-device.png" /></p>
-<p>Now lets open <em>I2CC</em> application. This first time you open you will
-be prompted to configure i2c dongle.</p>
+<p>Now let's open the <em>I2CC</em> application. The first time you open it, you
+will be prompted to configure the I2C dongle.</p>
 <p><img alt="" src="../images/i2cc-welcome-window.png" /></p>
-<p>We will then proceed to connect to the dongle (in our case I2CDriver one)</p>
+<p>We will then proceed to connect to the dongle (in our case, an I2CDriver)</p>
 <p><img alt="" src="../images/dongle-connect-window.png" /></p>
 <p>Now we are ready to use <em>I2C Commander</em>.</p>
 <p><img alt="" src="../images/default-window.png" /></p>
-<p>In the lower right corner you can see that we are using I2CDriver dongle connected on serial port <code>/dev/ttyUSB0</code>. </p>
+<p>In the lower right corner you can see that we are using I2CDriver dongle connected on serial port <code>/dev/ttyUSB0</code>.</p>
 <p><img alt="" src="../images/serial-port-to-dongle.png" /></p>
-<p>When you close I2C Commander current position on the screen, windows
-dimensions, last used I2C dongle and so on are recorded in a persistent 
-application state. Then when you start it next time most of its state 
-will be restored to how it looked right at the moment it was closed the 
-last time. This includes reconnecting to the I2C dongle. At that point 
-if that dongle is not available you will be prompted to select new 
+<p>When you close I2C Commander, the current position on the screen, window
+dimensions, last used I2C dongle, and so on are recorded in a persistent
+application state. Then, the next time you start it, most of its state
+will be restored to how it looked at the moment it was last closed.
+This includes reconnecting to the I2C dongle. At that point,
+if that dongle is not available, you will be prompted to select a new
 dongle.</p>
 <p><img alt="" src="../images/dongle-reconnect-error.png" /></p>
 
