@@ -1,116 +1,115 @@
-# Basic register read and write commands.
+# Basic Register Read and Write Commands
 
-Clicking on _Scan_ button will perform scan for devices on I2C bus at which point they will appear in the dropdown box.
+Clicking the _Scan_ button performs a scan for devices on the I2C bus, at which point they appear in the dropdown box.
 
 ![](images/scan.png)
 
-Application always operates within the context of some project. Project **_default_** is, well, the default project. It 
-is created the first time you run I2CC, and it cannot be deleted. Other user-defined projects can be deleted at will.
-Almost everything you see on the screen is automatically saved in the opened project, including window geometry,
-registers read values, custom commands, and so on. Thus, when you close and then reopen the application again you should 
-see almost exactly what you saw when you closed it. A new project can be created by going to menu "_File_" => "_New Project_
-".
+The application always operates within the context of a project. The **_default_** project is, as the name suggests, the default project. It 
+is created the first time you run I2CC and cannot be deleted. Other user-defined projects can be deleted at will.
+Almost everything you see on the screen is automatically saved in the open project, including window geometry,
+register values, custom commands, and so on. Thus, when you close and reopen the application, you should 
+see almost exactly what you saw when you closed it. A new project can be created by going to _File_ → _New Project_.
 
-Currently active project is shown in the left lower corner.
+The currently active project is shown in the lower-left corner.
 
 ![](images/where-is-project.png)
 
-Clock speed by default is 100 KHz, but you can select higher value in `Speed` drop down box. Note that at higher speeds
-you may need to lower value of the pullup resistor. Different dongles may support different clock speeds and pullup resistor values.
+The default clock speed is 100 kHz, but you can select a higher value in the `Speed` dropdown box. Note that at higher speeds
+you may need to lower the value of the pull-up resistor. Different dongles may support different clock speeds and pull-up resistor values.
 
 ![](images/speed-and-pullup.png)
 
-At the device address 0x47 I have
+At device address 0x47, I have a
 [BMP581](https://www.bosch-sensortec.com/en/products/environmental-sensors/pressure-sensors/bmp581)
-temperature and pressure sensor. Register at address 0x01 holds ASIC ID which according to the documentation should be
-`0b01010000`. So, enter `1` into _Addr:_ field and click `Read Register` or simply press `Enter`. Note, that values in
-_Addr:_ field are always interpreted as hexadecimal. You can also enter them with `0x` prefix to make it more explicit.
+temperature and pressure sensor. The register at address 0x01 holds the ASIC ID, which according to the documentation should be
+`0b01010000`. Enter `1` into the _Addr:_ field and click `Read Register` or simply press `Enter`. Note that values in
+the _Addr:_ field are always interpreted as hexadecimal. You can also enter them with the `0x` prefix to be more explicit.
 
 ![](images/read-register-input.png)
 
-As a result at the bottom of the window you will see exact bits exchanged in the transactions between master and slave.
+As a result, at the bottom of the window you will see the exact bits exchanged in the transactions between master and slave.
 
 ![](images/read-register-transaction-data.png)
 
-Highlighted in yellow are bits that were sent from master to the slave and in pink from slave to the master. Letters `S`
-and `P` represent start and stop condition respectively.
-`Sr` is a restart condition. `W` indicates that we are writing to the slave and
-`R` that we are reading from the slave device. `Ack` is acknowledgment from either device. Unlikely `Nack` can also
-happen and it will appear in bright red. You can find more about details of how data is transferred on the wire in
-"[A Basic Guide to I2C](https://www.ti.com/lit/an/sbaa565/sbaa565.pdf)", pdf document maintained by Texas Instruments.
+Bits highlighted in yellow were sent from the master to the slave; bits in pink were sent from the slave to the master. The letters `S`
+and `P` represent the start and stop conditions, respectively.
+`Sr` is a restart condition. `W` indicates that the master is writing to the slave, and
+`R` indicates that the master is reading from the slave. `Ack` is an acknowledgment from either device. A `Nack` can also
+occur and will appear in bright red. You can find more details on how data is transferred on the wire in
+"[A Basic Guide to I2C](https://www.ti.com/lit/an/sbaa565/sbaa565.pdf)", a PDF document maintained by Texas Instruments.
 
-First lets note that register read operation was not done in one single transaction but in two. The reason for that is that since some devices do not support `Sr` restart condition we are trying to accommodate this lowest common denominator. That is not to say that you as a user cannot perform transactions with restart condition. You can and that will be described later in the documentation. 
+First, let's note that the register read operation was not done in a single transaction but in two. The reason is that some devices do not support the `Sr` restart condition, so we accommodate this lowest common denominator. That is not to say that you cannot perform transactions with a restart condition—you can, and that will be described later in the documentation.
 
-Let's parse out this particular transaction. Going from left to right transaction opens with start condition `S`
-followed by a slave device address `1000111`, which in hex is 0x47, exactly what you see in the dropdown box for the
-"_I2C Device Address_" after you clicked on the "_Scan_" button. This address is 7 bits wide, and it is followed by a
-bit `W` indicating that master intends to write something to a slave device. Slave responded with `Ack` and master then
-sends one full byte `00000001`. This is the address of the register that we intend to read. Then we see `P` indicating stop condition which concludes this transaction. To visually separate transactions we also show `￭` spacer. Then we see `P`, a new start
-condition followed again by a slave device address `1000111`, now followed by a read bit
-`R`. Slave responds with `Ack` and then master releases data line allowing slave to drive it. Master, however, continues
-to drive clock line. Slave then responds with `01010000` byte, now that it is driving data line while master is
-listening. In turn, master responds with `Ack` and a stop condition `P`, at which point it stops driving both the clock
-and the data lines. This concludes reading register operation consisting of two transactions.
+Let's parse this particular transaction. Going from left to right, the transaction opens with a start condition `S`
+followed by a slave device address `1000111`, which in hex is 0x47—exactly what you see in the dropdown box for
+_I2C Device Address_ after clicking _Scan_. This address is 7 bits wide and is followed by a
+`W` bit indicating that the master intends to write to the slave. The slave responds with `Ack`, and the master then
+sends one full byte: `00000001`. This is the address of the register we intend to read. Next, we see `P`, indicating the stop condition that concludes this transaction. To visually separate transactions, we also show a `￭` spacer. Then we see a new start
+condition `S` followed again by the slave device address `1000111`, now followed by a read bit
+`R`. The slave responds with `Ack`, and the master releases the data line, allowing the slave to drive it. The master, however, continues
+to drive the clock line. The slave then responds with the byte `01010000`, now driving the data line while the master
+listens. In turn, the master responds with `Ack` and a stop condition `P`, at which point it stops driving both the clock
+and data lines. This concludes the register read operation, which consists of two transactions.
 
-In the left most panel you will see results of reading that register. Both in hex and binary.
+In the leftmost panel, you will see the results of reading that register, both in hex and binary.
 
 ![](images/read-register-results.png)
 
-Indeed, you can see that value of this register is `0b01010000` as per the specification for this device.
+Indeed, you can see that the value of this register is `0b01010000`, as per the specification for this device.
 
-Register at 0x1, however, is read/only, and so we cannot use it show write operation. Register 0x36 is read/write. It
-controls oversampling and selection if we want to measure pressure (temperature measurements are always enabled). To set
-oversampling rates to x1 for both pressure and temperature and enable pressure measurement we need to write
-`0b01000000` into this register. To that end we enter `0b01000000` into _Value:_ field and `0x36` into _Addr:_ and press
-`Write Register` button.
+The register at 0x01, however, is read-only, so we cannot use it to demonstrate a write operation. Register 0x36 is read/write and
+controls oversampling and the selection of whether to also measure pressure (temperature measurements are always enabled). To set
+oversampling rates to ×1 for both pressure and temperature and enable pressure measurement, we need to write
+`0b01000000` into this register. To do so, enter `0b01000000` into the _Value:_ field and `0x36` into _Addr:_ and press
+the `Write Register` button.
 
 ![](images/write-register-input.png)
 
-Note, that value has to be entered with prefixes ether `0x` or `0b` for hex or binary formats respectfully.
+Note that the value must be entered with a prefix—either `0x` or `0b` for hexadecimal or binary formats, respectively.
 
-At the bottom you will see raw bit-by-bit transaction.
+At the bottom, you will see the raw bit-by-bit transaction.
 
 ![](images/write-register-transaction-data.png)
 
-Written value is also shown in the results panel for this register.
+The written value is also shown in the results panel for this register.
 
 ![](images/write-register-results.png)
 
-Now that there are more than one register in the results panel it might make sense to be able to re-read all of them by
-clicking on _Re-Read All_ button. Double-clicking on any row there will also re-read selected register.
+Now that there is more than one register in the results panel, it might make sense to re-read all of them by
+clicking the _Re-Read All_ button. Double-clicking any row will also re-read the selected register.
 
-Right mouse click will get you context menu.
+A right-click opens a context menu.
 
 ![](images/results-panel-context-menu.png)
 
-Option "_Remove from results panel_" will remove selected row and "_Clear results panel_" will remove all rows. We will
-come to see what "_Define register_" do in the next page of this tutorial.
+The option _Remove from results panel_ removes the selected row, and _Clear results panel_ removes all rows. We will
+see what _Define register_ does in the next page of this tutorial.
 
-## Multibyte registers
+## Multibyte Registers
 
-In BMP581 all registers hold one byte and their addresses fit into one byte. If you request to read two or more bytes
-for a given register different things can happen depending on the make and model of the slave device. Sometimes it will
-simply return the same byte as many times as you have requested it. In case of BMP581 it will actually return value of
-the subsequent registers. For example, register `0x02` holds ASIC revision ID which will be `0b00110010`. Let's request
-to read two bytes for register at address `0x01`.
+In the BMP581, all registers hold one byte and their addresses fit into one byte. If you request to read two or more bytes
+for a given register, different things can happen depending on the make and model of the slave device. Sometimes it will
+simply return the same byte as many times as you requested. In the case of the BMP581, it actually returns the values of
+subsequent registers. For example, register `0x02` holds the ASIC revision ID, which is `0b00110010`. Let's request
+a two-byte read for the register at address `0x01`.
 
 ![](images/read-register-two-bytes-input.png)
 
-At the bottom of application you will see following transaction log
+At the bottom of the application, you will see the following transaction log:
 
 ![](images/read-register-two-bytes-one-line-log.png)
 
-You can see that first returned value is for register at address 0x01 and the second one for register at address 0x02.
-I2CC, however, is unable to deduce that these bytes correspond to two different registers and since we requested to read
-two byte register at address 0x01, then that is what it will assume. It is important to note that this behavior is
-vendor specific. You will need to read documentation for your specific chip to understand what is to be expected here.
+You can see that the first returned value is for the register at address 0x01 and the second is for the register at address 0x02.
+I2CC, however, cannot deduce that these bytes correspond to two different registers. Since we requested to read a
+two-byte register at address 0x01, that is what it assumes. It is important to note that this behavior is
+vendor-specific. You will need to read the documentation for your specific chip to understand what to expect.
 
-## Wide register addresses
+## Wide Register Addresses
 
-Just as we can read registers that hold multiple bytes, register addresses do not have to be of one byte width. Let say
-that device have so many registers that it needs more than one byte to address them, for example two bytes. The way to
-trigger that would be to write address in the _Addr:_ input field in hex padding it with zeroes if necessary such that
-address value is unambiguously of two or more bytes with. For example, you can enter `0x0001`.
+Just as we can read registers that hold multiple bytes, register addresses do not have to be one byte wide. Suppose
+a device has so many registers that it needs more than one byte to address them, for example, two bytes. To trigger this,
+enter the address in the _Addr:_ input field in hex, padding with zeroes if necessary so that the address value is 
+unambiguously two or more bytes wide. For example, you can enter `0x0001`.
 
 ## Links
 
