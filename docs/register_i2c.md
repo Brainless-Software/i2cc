@@ -23,20 +23,35 @@ click on "_Define new register_" button.
 ![](images/define-new-register-main.png)
 
 You will then be prompted to provide how wide is this register going to be, i.e. how many bits it will hold. The choices
-are 8, 16, 24 and 32. For our chip app registers are 8 bit wide. So we simply click "_Ok_". This will bring us to the
+are 8, 16, 24 and 32. For our chip app registers are 8 bit wide. So we simply click "_Ok_". 
+
+![](images/define-new-register-width.png)
+
+This will bring us to the
 next window "_Create new register_"
 
 ![](images/define-new-register-dialog-1.png)
 
-We enter register name `OSR_CONFIG` and address `0x36` and click a couple of times on
-"_Add New Field_" button. This gives us three, so far empty, fields. Now by clicking checkboxes on the left we pick bits
-assigned to each field and gieve each field a name as per manufacturer provided documentation.
+We enter register name `OSR_CONFIG`, address `0x36` and description and 
+click a couple of times on "_Add New Field_" button. This gives us
+three, so far empty, fields. Now by clicking checkboxes on the left we 
+pick bits assigned to each field and give each field a name as per 
+manufacturer provided documentation.
 
 ![](images/define-new-register-dialog-2.png)
 
 All fields above are read/write and have numeric types `U3.0`, `U3.0` and `U1.0`, i.e. they are all unsigned fixed point
 numbers with no fractional parts. This symbolic representation of fixed point numbers is know as 
 "[Q number format](https://en.wikipedia.org/wiki/Q_(number_format))". 
+
+Clicking `"Desc"` buttons allows us to add descriptions to these fields.
+
+![](images/define-new-register-field-desc.png)
+
+By clicking on `"Enum"` button we can also define symbolic names for 
+valid values for each field.
+
+![](images/define-new-register-enum-values.png)
 
 Let's click "_Ok_" and now in _RegList_ table you will see one entry for our newly 
 defined register.
@@ -45,7 +60,7 @@ defined register.
 
 In the _Results_ panel on the left entry for this register has both name and an address.
 On the right of _RegList_ table there is a user readable definition for this register as well 
-values stored in the raw data. The reason these values are show is that this register is present 
+values stored in the raw data. The reason these values are shown is that this register is present 
 in the left most _Results_ table. We can reread this register by double-clicking on _RegList_ row for it or 
 selecting it and clicking on "_Read Register_" button. By right mouse-clicking we can access its context menu.
 
@@ -61,11 +76,16 @@ Since all fixed point types are discrete you can cycle through them by using up 
 of each field. Alternatively when you are editing each field you can simply use up and down arrow keys on the keyboard 
 to the same effect.
 
+For fields for which enum values are defined you can also access 
+enum menu and select relevant value.
+
+![](images/register-write-with-enum.png)
+
 Selecting "_Edit register_" from context menu will allow you to modify this register model.
 
 You can also create register from data already present in the register results table. 
 
-![](images/define-new-register-from-results.gif)
+![](images/define-new-register-from-results.png)
 
 You can see that register width and address are automatically filled in.
 

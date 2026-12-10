@@ -175,11 +175,14 @@ class EnumVars:
 
 class EnumEditDialog(Dialog):
     def __init__(self, parent, *, enums: list[EnumValue] | None):
-        super().__init__(parent)
+        super().__init__(parent, windowTitle="Enum Values")
         self.is_success = False
         self.app: App = parent.app
         self.enums = [] if enums is None else enums
         self.vs = [EnumVars(e.name, str(e.value), e.desc) for e in self.enums]
+        if len(self.vs) == 0:
+            self.vs.append(EnumVars("", "0", ""))
+
         self.ins = []
 
         self.enums_layout = QGridLayout()

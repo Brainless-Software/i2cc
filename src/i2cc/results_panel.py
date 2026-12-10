@@ -152,7 +152,6 @@ class ResultsTable(QTableView):
             self.model.beginResetModel()
             removed_addresses = [row.address for row in self.model.project.results]
             self.model.project.results.clear()
-            self.model.endResetModel()
             for addr in removed_addresses:
                 self.app.registers_values_changed(addr)
         finally:
@@ -164,7 +163,6 @@ class ResultsTable(QTableView):
             try:
                 self.model.beginResetModel()
                 removed_row = self.model.project.remove_result(idx.row())
-                self.model.endResetModel()
                 if removed_row is not None:
                     self.app.registers_values_changed(removed_row.address)
             finally:
