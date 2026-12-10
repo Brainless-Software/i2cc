@@ -33,32 +33,34 @@ Now click on "_Define new command_" button. New window will open where you can e
 
 ![](images/init-custom-command.png)
 
-Line above, "Init" is a name of custom command as it will appear in the list of commands. And bellow is the code
+Line above, "Power-on-Reset Check" is a name of custom command as it will appear in the list of commands. And bellow is
+the code
 
 ```python
 if ctx.init_done is not None:
     print("Power-on init sequence was already done once")
     exit()
 
+ctx.init_done = True
+
+# read out the CHIP_ID register and check that it is not all 0
 read(dut.CHIP_ID)
-read(dut.STATUS)
-read(dut.INT_STATUS)
-
 if dut.CHIP_ID.chip_id == 0:
-    print("Init failed. CHIP_ID is 0")
+    raise RuntimeError("POR Test Failed. Register CHIP_ID must not be all zeroes.")
 
-elif dut.STATUS.status_nvm_rdy != 1:
-    print(f"Init failed. STATUS.status_nvm_rdy is {dut.STATUS.status_nvm_rdy}")
+# read out the STATUS register and check that status_nvm_rdy==1, status_nvm_err == 0
+read(dut.STATUS)
+if dut.STATUS.status_nvm_rdy != 1:
+    raise RuntimeError("POR Test Failed. STATUS.status_nvm_rdy field must be 1.")
+if dut.STATUS.status_nvm_err != 0:
+    raise RuntimeError("POR Test Failed. STATUS.status_nvm_err field must be 0.")
 
-elif dut.STATUS.status_nvm_err != 0:
-    print(f"Init failed. STATUS.status_nvm_err is {dut.STATUS.status_nvm_err}")
+# read out the INT_STATUS.por register field and check that it is set to 1
+read(dut.INT_STATUS)
+if dut.INT_STATUS.por != 1:
+    raise RuntimeError("POR Test Failed. INT_STATUS.por field must be 1.")
 
-elif dut.INT_STATUS.por != 1:
-    print(f"Init failed. INT_STATUS.por is {dut.INT_STATUS.por}")
-
-else:
-    print("Init success")
-    ctx.init_done = True
+show("Power-On-Reset Passed")
 ```
 
 This code is plain python but implicitly in it several special functions and objects are available to the user. Let's go
@@ -68,14 +70,18 @@ First we are going to access variable `ctx.init_done` and see if it not `None`. 
 persistent context. You can read and place any variable in it, and it will survive from one invocation of the command to
 the next. Context `ctx` is also shared between commands, which is how you can pass messages from one command to another.
 When you access context variable that is not defined yet, it returns `None`. Variable becomes defined and populated by
-some value when you assign some value to it. At the bottom you can see such assignment `ctx.init_done = True`. Thus, the
+some value when you assign some value to it. Below the init_done if statement assignment `ctx.init_done = True`. Thus,
+the
 check at the top ensures that init sequence will not be run more than once.
 
 Following three lines have form similar to `read(dut.CHIP_ID)`. Object `dut` is implicitly available to the user, and it
-represents access to the _device under test_ (aka _DUT_) and its registers.
+represents access to the _device under test_ (aka _DUT_) and its live registers.
 
-Function `read(...)` takes register as an argument and reads that register from the connected chip. After registers are
+Function `read(...)` takes one or more registers as an argument and reads those registers from the connected chip. After
+registers are
 read we can access their fields. For example, we can check that `dut.CHIP_ID.chip_id == 0` and so on.
+
+Function `print()` will print a message into "Output Console", while `show(...)` will pop up message window.
 
 Now lets click "_Ok_" button. This command should now appear in the list.
 
@@ -154,7 +160,7 @@ print(f"Output data rate is configured to {current_odr_value} Hz")
 
 When you run this command it should look like so:
 
-![](images/change-odr.gif)
+![](images/change-odr.png)
 
 Let us go over this code line by line to understand how it works. First, let's note that there are two new functions in
 here, `prompt_user(...)` and `write(...)`. We will get to them shortly.
@@ -222,34 +228,107 @@ with the following code:
 ```python
 read(dut.OSR_CONFIG)
 
-pressure_enable, p_oversampling_rate = prompt_user(
+# dut.OSR_CONFIG.osr_p returns integer, while regList.OSR_CONFIG.osr_p(...) turns 
+# that integer into an enum value as defined in the register definition.
+current_p_osr_val = regList.OSR_CONFIG.osr_p(dut.OSR_CONFIG.osr_p)
+
+p_enabled, p_osr_val = prompt_user(
     Variable(
-        bool(dut.OSR_CONFIG.press_en), name="Enable pressure measurements"
+        bool(dut.OSR_CONFIG.press_en),
+        name="Enable pressure measurment"
     ),
     Variable(
-        ctx.OSR[dut.OSR_CONFIG.osr_p],
-        valid_values=ctx.OSR,
+        current_p_osr_val,
+        valid_values=regList.OSR_CONFIG.osr_p(),  # list of enums for field `osr_p`.
         name="Pressure oversampling rate"
     )
 )
 
-dut.OSR_CONFIG.press_en = bool(pressure_enable)
-dut.OSR_CONFIG.osr_p = ctx.OSR.index(p_oversampling_rate)
+# assign newly configured values to the in-memory register
+dut.OSR_CONFIG.press_en = p_enabled
+dut.OSR_CONFIG.osr_p = p_osr_val
+
+# write that in-memory register to the device
 write(dut.OSR_CONFIG)
 
 # read back register and printout actrually set values
 read(dut.OSR_CONFIG)
+
 if bool(dut.OSR_CONFIG.press_en):
     print("Pressure measurements enabled")
 else:
     print("Pressure measurements disabled")
 
-print(f"Pressure oversampling rate =", ctx.OSR[dut.OSR_CONFIG.osr_p])
+print(f"Pressure oversampling rate =", regList.OSR_CONFIG.osr_p(dut.OSR_CONFIG.osr_p))
 ```
 
-First variable is a boolean and thus will be presented to the user as checkbox. Like so
+First variable is a boolean and thus will be presented to the user
+as checkbox. Second variable is enum value from register definition
+and it has a list of valid value and thus will be presented to the
+user as a dropdown box with fixed number of values to choose from.
 
 ![](images/p_control.png)
+
+Accessing register field in `dut` register returns numerical value 
+for that field as it is defined in the regList. While accessing the same register and field on the `regList.` object gives user access 
+to the register and field definitions. So
+
+```python
+print(regList.OSR_CONFIG)
+```
+
+prints
+
+```text
+Register: OSR_CONFIG
+  Addr:      0x36
+  Desc:      Over-sampling rate (OSR) configuration
+  Bit Width: 8
+  Reset:     0b00000000
+  Fields:    [press_en, osr_p, osr_t]
+```
+
+while 
+
+```python
+print(regList.OSR_CONFIG())
+```
+
+prints list of fields in the register.
+
+```text
+['press_en', 'osr_p', 'osr_t']
+```
+
+and printing 
+
+```python
+print(regList.OSR_CONFIG.osr_p)
+```
+
+prints definition for this field
+
+```text
+Field: osr_p
+  BitRange: [5:3]
+  NumType: U3.0
+  Access: rw
+  Description: OSR_P selection
+  Enum Values: [OSR_1x(0.0), OSR_2x(1.0), OSR_4x(2.0), OSR_8x(3.0), OSR_16x(4.0), OSR_32x(5.0), OSR_64x(6.0), OSR_128x(7.0)]
+```
+
+Accessing field in regList as a function takes numerical argument
+and returns matching field. For example:
+
+```python
+regList.OSR_CONFIG.osr_p(3)
+```
+
+returns
+
+```text
+OSR_8x(3.0)
+```
 
 ## Reading temperature
 
@@ -295,8 +374,8 @@ bitarrays. To access field values as raw bitarrays you can append `_raw` suffix,
 
 ```python
 temp_C = S(16, [
-    dut.TEMP_DATA_MSB.temp_23_16_raw, 
-    dut.TEMP_DATA_LSB.temp_15_8_raw, 
+    dut.TEMP_DATA_MSB.temp_23_16_raw,
+    dut.TEMP_DATA_LSB.temp_15_8_raw,
     dut.TEMP_DATA_XLSB.temp_7_0_raw
 ])
 ```
@@ -313,8 +392,8 @@ This is actually the case temperature fields above and thus code above can be sh
 
 ```python
 temp_C = S(16, [
-    dut.TEMP_DATA_MSB.temp_23_16, 
-    dut.TEMP_DATA_LSB.temp_15_8, 
+    dut.TEMP_DATA_MSB.temp_23_16,
+    dut.TEMP_DATA_LSB.temp_15_8,
     dut.TEMP_DATA_XLSB.temp_7_0
 ])
 ```
