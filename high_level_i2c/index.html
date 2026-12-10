@@ -632,30 +632,32 @@ can only be run once on freshly powered on BPM581 chip.</p>
 </ul>
 <p>Now click on "<em>Define new command</em>" button. New window will open where you can enter following</p>
 <p><img alt="" src="../images/init-custom-command.png" /></p>
-<p>Line above, "Init" is a name of custom command as it will appear in the list of commands. And bellow is the code</p>
+<p>Line above, "Power-on-Reset Check" is a name of custom command as it will appear in the list of commands. And bellow is
+the code</p>
 <div class="highlight"><pre><span></span><code><span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">init_done</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"Power-on init sequence was already done once"</span><span class="p">)</span>
     <span class="n">exit</span><span class="p">()</span>
 
+<span class="n">ctx</span><span class="o">.</span><span class="n">init_done</span> <span class="o">=</span> <span class="kc">True</span>
+
+<span class="c1"># read out the CHIP_ID register and check that it is not all 0</span>
 <span class="n">read</span><span class="p">(</span><span class="n">dut</span><span class="o">.</span><span class="n">CHIP_ID</span><span class="p">)</span>
-<span class="n">read</span><span class="p">(</span><span class="n">dut</span><span class="o">.</span><span class="n">STATUS</span><span class="p">)</span>
-<span class="n">read</span><span class="p">(</span><span class="n">dut</span><span class="o">.</span><span class="n">INT_STATUS</span><span class="p">)</span>
-
 <span class="k">if</span> <span class="n">dut</span><span class="o">.</span><span class="n">CHIP_ID</span><span class="o">.</span><span class="n">chip_id</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"Init failed. CHIP_ID is 0"</span><span class="p">)</span>
+    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"POR Test Failed. Register CHIP_ID must not be all zeroes."</span><span class="p">)</span>
 
-<span class="k">elif</span> <span class="n">dut</span><span class="o">.</span><span class="n">STATUS</span><span class="o">.</span><span class="n">status_nvm_rdy</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Init failed. STATUS.status_nvm_rdy is </span><span class="si">{</span><span class="n">dut</span><span class="o">.</span><span class="n">STATUS</span><span class="o">.</span><span class="n">status_nvm_rdy</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># read out the STATUS register and check that status_nvm_rdy==1, status_nvm_err == 0</span>
+<span class="n">read</span><span class="p">(</span><span class="n">dut</span><span class="o">.</span><span class="n">STATUS</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">dut</span><span class="o">.</span><span class="n">STATUS</span><span class="o">.</span><span class="n">status_nvm_rdy</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"POR Test Failed. STATUS.status_nvm_rdy field must be 1."</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">dut</span><span class="o">.</span><span class="n">STATUS</span><span class="o">.</span><span class="n">status_nvm_err</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"POR Test Failed. STATUS.status_nvm_err field must be 0."</span><span class="p">)</span>
 
-<span class="k">elif</span> <span class="n">dut</span><span class="o">.</span><span class="n">STATUS</span><span class="o">.</span><span class="n">status_nvm_err</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Init failed. STATUS.status_nvm_err is </span><span class="si">{</span><span class="n">dut</span><span class="o">.</span><span class="n">STATUS</span><span class="o">.</span><span class="n">status_nvm_err</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># read out the INT_STATUS.por register field and check that it is set to 1</span>
+<span class="n">read</span><span class="p">(</span><span class="n">dut</span><span class="o">.</span><span class="n">INT_STATUS</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">dut</span><span class="o">.</span><span class="n">INT_STATUS</span><span class="o">.</span><span class="n">por</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"POR Test Failed. INT_STATUS.por field must be 1."</span><span class="p">)</span>
 
-<span class="k">elif</span> <span class="n">dut</span><span class="o">.</span><span class="n">INT_STATUS</span><span class="o">.</span><span class="n">por</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Init failed. INT_STATUS.por is </span><span class="si">{</span><span class="n">dut</span><span class="o">.</span><span class="n">INT_STATUS</span><span class="o">.</span><span class="n">por</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-<span class="k">else</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"Init success"</span><span class="p">)</span>
-    <span class="n">ctx</span><span class="o">.</span><span class="n">init_done</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="n">show</span><span class="p">(</span><span class="s2">"Power-On-Reset Passed"</span><span class="p">)</span>
 </code></pre></div>
 <p>This code is plain python but implicitly in it several special functions and objects are available to the user. Let's go
 over this code to see what they are.</p>
@@ -663,12 +665,15 @@ over this code to see what they are.</p>
 persistent context. You can read and place any variable in it, and it will survive from one invocation of the command to
 the next. Context <code>ctx</code> is also shared between commands, which is how you can pass messages from one command to another.
 When you access context variable that is not defined yet, it returns <code>None</code>. Variable becomes defined and populated by
-some value when you assign some value to it. At the bottom you can see such assignment <code>ctx.init_done = True</code>. Thus, the
+some value when you assign some value to it. Below the init_done if statement assignment <code>ctx.init_done = True</code>. Thus,
+the
 check at the top ensures that init sequence will not be run more than once.</p>
 <p>Following three lines have form similar to <code>read(dut.CHIP_ID)</code>. Object <code>dut</code> is implicitly available to the user, and it
-represents access to the <em>device under test</em> (aka <em>DUT</em>) and its registers.</p>
-<p>Function <code>read(...)</code> takes register as an argument and reads that register from the connected chip. After registers are
+represents access to the <em>device under test</em> (aka <em>DUT</em>) and its live registers.</p>
+<p>Function <code>read(...)</code> takes one or more registers as an argument and reads those registers from the connected chip. After
+registers are
 read we can access their fields. For example, we can check that <code>dut.CHIP_ID.chip_id == 0</code> and so on.</p>
+<p>Function <code>print()</code> will print a message into "Output Console", while <code>show(...)</code> will pop up message window.</p>
 <p>Now lets click "<em>Ok</em>" button. This command should now appear in the list.</p>
 <p><img alt="" src="../images/commands-1.png" /></p>
 <p>Now if you double-click (or click on "<em>Run command</em>" button or simply press <em>Enter</em> on the keyboard) on this action, its
@@ -724,7 +729,7 @@ for the <code>odr</code> field in <code>ODR_CONFIG</code> register. To that end 
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Output data rate is configured to </span><span class="si">{</span><span class="n">current_odr_value</span><span class="si">}</span><span class="s2"> Hz"</span><span class="p">)</span>
 </code></pre></div>
 <p>When you run this command it should look like so:</p>
-<p><img alt="" src="../images/change-odr.gif" /></p>
+<p><img alt="" src="../images/change-odr.png" /></p>
 <p>Let us go over this code line by line to understand how it works. First, let's note that there are two new functions in
 here, <code>prompt_user(...)</code> and <code>write(...)</code>. We will get to them shortly.</p>
 <p>First we read <code>ODR_CONFIG</code> register and then obtain string human-readable representation of output data rate by
@@ -771,32 +776,81 @@ command.</p>
 <p>with the following code:</p>
 <div class="highlight"><pre><span></span><code><span class="n">read</span><span class="p">(</span><span class="n">dut</span><span class="o">.</span><span class="n">OSR_CONFIG</span><span class="p">)</span>
 
-<span class="n">pressure_enable</span><span class="p">,</span> <span class="n">p_oversampling_rate</span> <span class="o">=</span> <span class="n">prompt_user</span><span class="p">(</span>
+<span class="c1"># dut.OSR_CONFIG.osr_p returns integer, while regList.OSR_CONFIG.osr_p(...) turns </span>
+<span class="c1"># that integer into an enum value as defined in the register definition.</span>
+<span class="n">current_p_osr_val</span> <span class="o">=</span> <span class="n">regList</span><span class="o">.</span><span class="n">OSR_CONFIG</span><span class="o">.</span><span class="n">osr_p</span><span class="p">(</span><span class="n">dut</span><span class="o">.</span><span class="n">OSR_CONFIG</span><span class="o">.</span><span class="n">osr_p</span><span class="p">)</span>
+
+<span class="n">p_enabled</span><span class="p">,</span> <span class="n">p_osr_val</span> <span class="o">=</span> <span class="n">prompt_user</span><span class="p">(</span>
     <span class="n">Variable</span><span class="p">(</span>
-        <span class="nb">bool</span><span class="p">(</span><span class="n">dut</span><span class="o">.</span><span class="n">OSR_CONFIG</span><span class="o">.</span><span class="n">press_en</span><span class="p">),</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Enable pressure measurements"</span>
+        <span class="nb">bool</span><span class="p">(</span><span class="n">dut</span><span class="o">.</span><span class="n">OSR_CONFIG</span><span class="o">.</span><span class="n">press_en</span><span class="p">),</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"Enable pressure measurment"</span>
     <span class="p">),</span>
     <span class="n">Variable</span><span class="p">(</span>
-        <span class="n">ctx</span><span class="o">.</span><span class="n">OSR</span><span class="p">[</span><span class="n">dut</span><span class="o">.</span><span class="n">OSR_CONFIG</span><span class="o">.</span><span class="n">osr_p</span><span class="p">],</span>
-        <span class="n">valid_values</span><span class="o">=</span><span class="n">ctx</span><span class="o">.</span><span class="n">OSR</span><span class="p">,</span>
+        <span class="n">current_p_osr_val</span><span class="p">,</span>
+        <span class="n">valid_values</span><span class="o">=</span><span class="n">regList</span><span class="o">.</span><span class="n">OSR_CONFIG</span><span class="o">.</span><span class="n">osr_p</span><span class="p">(),</span>  <span class="c1"># list of enums for field `osr_p`.</span>
         <span class="n">name</span><span class="o">=</span><span class="s2">"Pressure oversampling rate"</span>
     <span class="p">)</span>
 <span class="p">)</span>
 
-<span class="n">dut</span><span class="o">.</span><span class="n">OSR_CONFIG</span><span class="o">.</span><span class="n">press_en</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">pressure_enable</span><span class="p">)</span>
-<span class="n">dut</span><span class="o">.</span><span class="n">OSR_CONFIG</span><span class="o">.</span><span class="n">osr_p</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">OSR</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">p_oversampling_rate</span><span class="p">)</span>
+<span class="c1"># assign newly configured values to the in-memory register</span>
+<span class="n">dut</span><span class="o">.</span><span class="n">OSR_CONFIG</span><span class="o">.</span><span class="n">press_en</span> <span class="o">=</span> <span class="n">p_enabled</span>
+<span class="n">dut</span><span class="o">.</span><span class="n">OSR_CONFIG</span><span class="o">.</span><span class="n">osr_p</span> <span class="o">=</span> <span class="n">p_osr_val</span>
+
+<span class="c1"># write that in-memory register to the device</span>
 <span class="n">write</span><span class="p">(</span><span class="n">dut</span><span class="o">.</span><span class="n">OSR_CONFIG</span><span class="p">)</span>
 
 <span class="c1"># read back register and printout actrually set values</span>
 <span class="n">read</span><span class="p">(</span><span class="n">dut</span><span class="o">.</span><span class="n">OSR_CONFIG</span><span class="p">)</span>
+
 <span class="k">if</span> <span class="nb">bool</span><span class="p">(</span><span class="n">dut</span><span class="o">.</span><span class="n">OSR_CONFIG</span><span class="o">.</span><span class="n">press_en</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"Pressure measurements enabled"</span><span class="p">)</span>
 <span class="k">else</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"Pressure measurements disabled"</span><span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Pressure oversampling rate ="</span><span class="p">,</span> <span class="n">ctx</span><span class="o">.</span><span class="n">OSR</span><span class="p">[</span><span class="n">dut</span><span class="o">.</span><span class="n">OSR_CONFIG</span><span class="o">.</span><span class="n">osr_p</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Pressure oversampling rate ="</span><span class="p">,</span> <span class="n">regList</span><span class="o">.</span><span class="n">OSR_CONFIG</span><span class="o">.</span><span class="n">osr_p</span><span class="p">(</span><span class="n">dut</span><span class="o">.</span><span class="n">OSR_CONFIG</span><span class="o">.</span><span class="n">osr_p</span><span class="p">))</span>
 </code></pre></div>
-<p>First variable is a boolean and thus will be presented to the user as checkbox. Like so</p>
+<p>First variable is a boolean and thus will be presented to the user
+as checkbox. Second variable is enum value from register definition
+and it has a list of valid value and thus will be presented to the
+user as a dropdown box with fixed number of values to choose from.</p>
 <p><img alt="" src="../images/p_control.png" /></p>
+<p>Accessing register field in <code>dut</code> register returns numerical value 
+for that field as it is defined in the regList. While accessing the same register and field on the <code>regList.</code> object gives user access 
+to the register and field definitions. So</p>
+<div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">regList</span><span class="o">.</span><span class="n">OSR_CONFIG</span><span class="p">)</span>
+</code></pre></div>
+<p>prints</p>
+<div class="highlight"><pre><span></span><code>Register: OSR_CONFIG
+  Addr:      0x36
+  Desc:      Over-sampling rate (OSR) configuration
+  Bit Width: 8
+  Reset:     0b00000000
+  Fields:    [press_en, osr_p, osr_t]
+</code></pre></div>
+<p>while </p>
+<div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">regList</span><span class="o">.</span><span class="n">OSR_CONFIG</span><span class="p">())</span>
+</code></pre></div>
+<p>prints list of fields in the register.</p>
+<div class="highlight"><pre><span></span><code>['press_en', 'osr_p', 'osr_t']
+</code></pre></div>
+<p>and printing </p>
+<div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">regList</span><span class="o">.</span><span class="n">OSR_CONFIG</span><span class="o">.</span><span class="n">osr_p</span><span class="p">)</span>
+</code></pre></div>
+<p>prints definition for this field</p>
+<div class="highlight"><pre><span></span><code>Field: osr_p
+  BitRange: [5:3]
+  NumType: U3.0
+  Access: rw
+  Description: OSR_P selection
+  Enum Values: [OSR_1x(0.0), OSR_2x(1.0), OSR_4x(2.0), OSR_8x(3.0), OSR_16x(4.0), OSR_32x(5.0), OSR_64x(6.0), OSR_128x(7.0)]
+</code></pre></div>
+<p>Accessing field in regList as a function takes numerical argument
+and returns matching field. For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">regList</span><span class="o">.</span><span class="n">OSR_CONFIG</span><span class="o">.</span><span class="n">osr_p</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div>
+<p>returns</p>
+<div class="highlight"><pre><span></span><code>OSR_8x(3.0)
+</code></pre></div>
 <h2 id="reading-temperature">Reading temperature<a class="headerlink" href="#reading-temperature" title="Permanent link">&para;</a></h2>
 <p>In BPM581 chip measured temperature and pressure values occupy 24 bits and thus stored in three bytes each. Thus, to
 read these values we need to read all three registers, combine them into one and re-interpret their values. Here we will
@@ -831,8 +885,8 @@ user. Let's call it</p>
 However, according to the definition for these registers fields are always interpreted as some numeric value, not raw
 bitarrays. To access field values as raw bitarrays you can append <code>_raw</code> suffix, which is what you see in this code</p>
 <div class="highlight"><pre><span></span><code><span class="n">temp_C</span> <span class="o">=</span> <span class="n">S</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="p">[</span>
-    <span class="n">dut</span><span class="o">.</span><span class="n">TEMP_DATA_MSB</span><span class="o">.</span><span class="n">temp_23_16_raw</span><span class="p">,</span> 
-    <span class="n">dut</span><span class="o">.</span><span class="n">TEMP_DATA_LSB</span><span class="o">.</span><span class="n">temp_15_8_raw</span><span class="p">,</span> 
+    <span class="n">dut</span><span class="o">.</span><span class="n">TEMP_DATA_MSB</span><span class="o">.</span><span class="n">temp_23_16_raw</span><span class="p">,</span>
+    <span class="n">dut</span><span class="o">.</span><span class="n">TEMP_DATA_LSB</span><span class="o">.</span><span class="n">temp_15_8_raw</span><span class="p">,</span>
     <span class="n">dut</span><span class="o">.</span><span class="n">TEMP_DATA_XLSB</span><span class="o">.</span><span class="n">temp_7_0_raw</span>
 <span class="p">])</span>
 </code></pre></div>
@@ -845,8 +899,8 @@ interpretation.</p>
 This means that if fields have types U8.0, then you can simply use them when calling <code>S(...)</code> or <code>U(...)</code> functions.
 This is actually the case temperature fields above and thus code above can be shorted to</p>
 <div class="highlight"><pre><span></span><code><span class="n">temp_C</span> <span class="o">=</span> <span class="n">S</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="p">[</span>
-    <span class="n">dut</span><span class="o">.</span><span class="n">TEMP_DATA_MSB</span><span class="o">.</span><span class="n">temp_23_16</span><span class="p">,</span> 
-    <span class="n">dut</span><span class="o">.</span><span class="n">TEMP_DATA_LSB</span><span class="o">.</span><span class="n">temp_15_8</span><span class="p">,</span> 
+    <span class="n">dut</span><span class="o">.</span><span class="n">TEMP_DATA_MSB</span><span class="o">.</span><span class="n">temp_23_16</span><span class="p">,</span>
+    <span class="n">dut</span><span class="o">.</span><span class="n">TEMP_DATA_LSB</span><span class="o">.</span><span class="n">temp_15_8</span><span class="p">,</span>
     <span class="n">dut</span><span class="o">.</span><span class="n">TEMP_DATA_XLSB</span><span class="o">.</span><span class="n">temp_7_0</span>
 <span class="p">])</span>
 </code></pre></div>
