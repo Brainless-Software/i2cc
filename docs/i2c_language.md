@@ -47,7 +47,7 @@ as `start()`, `address()`, and so on that correspond to different I2C frames.
 * `i2c.start()` constructs start condition
 * `i2c.start().address()` is a start condition followed by an address frame; in this case the actual address value is pulled from the larger context, but an explicit address can also be used, for example `ctx.start().address(0x42)`
 * `i2c.start().address().write(...)` adds write flag and bytes to write.
-  * `addr(...)` function returns integer address of passed register. Here `addr(regList.TEMP_DATA_XLSB)` returns 0x1D, address of `TEMP_DATA_XLSB` register.
+    * `addr(...)` function returns integer address of passed register. Here `addr(regList.TEMP_DATA_XLSB)` returns 0x1D, address of `TEMP_DATA_XLSB` register.
 * `i2c.start().address().write(...).restart()` inserts `Sr` restart condition.
 * `...restart().address()` adds address frame one more time
 * `...restart().address().read(3)` adds read bit and then master will read three bytes. This will correspond to reading register values for addresses 0x1D, 0x1E, 0x1F which are addresses of `TEMP_DATA_XLSB`, `TEMP_DATA_LSB` and `TEMP_DATA_MSB` registers respectively.
