@@ -44,7 +44,7 @@ Let us go over this code. Variable `i2c` is a implicitly provided to the
 user. It encapsulates I2C transaction builder, which chains method such as `start()`, `address()` and so on that correspond to different I2C frames.
 
 * `i2c.start()` constructs start condition
-* `i2c.start().address()` is start followed by address frame; in this case acutall address value is pulled from larger context but explicit address can also be used, for example `ctx.start().address(0x42)`
+* `i2c.start().address()` is start condition followed by an address frame; in this case acutall address value is pulled from larger context but explicit address can also be used, for example `ctx.start().address(0x42)`
 * `i2c.start().address().write(...)` adds write flag and bytes to write.
   * `addr(...)` function returns integer address of passed register.
     * `addr(regList.TEMP_DATA_XLSB)` is 0x1D, address of `TEMP_DATA_XLSB` register.
