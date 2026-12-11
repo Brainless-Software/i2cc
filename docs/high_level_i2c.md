@@ -345,14 +345,14 @@ and code:
 import time
 
 read(dut.ODR_CONFIG)
-dut.ODR_CONFIG.pwr_mode = 2  # forced one time measurement
+# forced one time measurement
+dut.ODR_CONFIG.pwr_mode = regList.ODR_CONFIG.pwr_mode.Forced 
 write(dut.ODR_CONFIG)
 
-time.sleep(0.005)  # 5 ms. delay for measurement to complete
+time.sleep(0.01)  # 10 ms. delay for measurement to complete
 
-read(dut.TEMP_DATA_XLSB)
-read(dut.TEMP_DATA_LSB)
-read(dut.TEMP_DATA_MSB)
+# read registers that hold temperature value
+read(dut.TEMP_DATA_XLSB, dut.TEMP_DATA_LSB, dut.TEMP_DATA_MSB)
 
 temp_C = S(16, [
     dut.TEMP_DATA_MSB.temp_23_16_raw,
@@ -360,7 +360,7 @@ temp_C = S(16, [
     dut.TEMP_DATA_XLSB.temp_7_0_raw
 ])
 
-print(f"Temperature {temp_C} C")
+print(f"Temperature {temp_C:.2f} C")
 ```
 
 According to the datasheet temperature is obtained using this formula:
@@ -388,7 +388,7 @@ interpretation.
 
 If argument is an integer then it is converted to one byte bit array assuming that int represents unsigned 8 bit field.
 This means that if fields have types U8.0, then you can simply use them when calling `S(...)` or `U(...)` functions.
-This is actually the case temperature fields above and thus code above can be shorted to
+This is actually the case for temperature fields above and thus code above can be shorted to
 
 ```python
 temp_C = S(16, [
@@ -402,7 +402,7 @@ If field is not `U8.0`, then you **must** access it with `_raw` suffix when call
 
 ## Code auto-completion
 
-Some limited code autocompletion is present in the code edit window. When you type `dut.` the moment you enter the dot
+Some limited code autocompletion is present in the code edit window. When you type `dut.` or `regList.` the moment you enter the dot
 `.` popup dialog with table of registers and fields opens where you can select register or register and one of its
 fields as they are defined in the RegList. Like in many other tables in the I2C Commander you can start typing to
 perform fuzzy search for entry that you need.
