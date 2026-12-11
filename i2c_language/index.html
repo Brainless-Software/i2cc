@@ -525,17 +525,17 @@
 
 <h1 id="i2c-language">I2C Language<a class="headerlink" href="#i2c-language" title="Permanent link">&para;</a></h1>
 <p>Functions <code>read(...)</code> and <code>write(...)</code> perform register read and write 
-operations respectively. And for each passed register they do that in one
-(or two in case of <code>read(...)</code>) transaction. Sometimes, however, you need 
-greater control over I2C operation. For example BMP581 chip can take
-measurements in continuous mode, but results of let say temperature
-measurement is placed into three registers. Reading each register in 
-separate transaction may result in reading of register values from 
+operations respectively. For each passed register, they do this in one
+transaction per register (or two in the case of <code>read(...)</code>). Sometimes, however, you need 
+greater control over I2C operations. For example, the BMP581 chip can take
+measurements in continuous mode, but the results of, say, a temperature
+measurement are placed into three registers. Reading each register in 
+a separate transaction may result in reading register values from 
 different measurements. However, reading all three registers in one
-transaction guaranties that their values are latched to one single
+transaction guarantees that their values are latched to a single
 measurement. We can do that with "domain specific language" for I2C 
 protocol. You can find more information about it <a href="https://brainless-software.github.io/i2c_api/language/">here</a>.</p>
-<p>So lets create a custom command <code>"Read temperature in one i2c transaction"</code>
+<p>So let's create a custom command <code>"Read temperature in one I2C transaction"</code>
 with the following code</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Read temperature in one i2c transaction</span>
 <span class="c1"># This is to be used when sensor is in NORMAL or CONTINUOUS mode </span>
@@ -560,11 +560,12 @@ with the following code</p>
 
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Temperature = </span><span class="si">{</span><span class="n">tval</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> [C]"</span><span class="p">)</span>
 </code></pre></div>
-<p>Let us go over this code. Variable <code>i2c</code> is a implicitly provided to the 
-user. It encapsulates I2C transaction builder, which chains method such as <code>start()</code>, <code>address()</code> and so on that correspond to different I2C frames.</p>
+<p>Let us go over this code. Variable <code>i2c</code> is implicitly provided to the 
+user. It encapsulates an I2C transaction builder, which chains methods such 
+as <code>start()</code>, <code>address()</code>, and so on that correspond to different I2C frames.</p>
 <ul>
 <li><code>i2c.start()</code> constructs start condition</li>
-<li><code>i2c.start().address()</code> is start followed by address frame; in this case acutall address value is pulled from larger context but explicit address can also be used, for example <code>ctx.start().address(0x42)</code></li>
+<li><code>i2c.start().address()</code> is a start condition followed by an address frame; in this case the actual address value is pulled from the larger context, but an explicit address can also be used, for example <code>ctx.start().address(0x42)</code></li>
 <li><code>i2c.start().address().write(...)</code> adds write flag and bytes to write.</li>
 <li><code>addr(...)</code> function returns integer address of passed register.<ul>
 <li><code>addr(regList.TEMP_DATA_XLSB)</code> is 0x1D, address of <code>TEMP_DATA_XLSB</code> register.</li>
@@ -574,9 +575,9 @@ user. It encapsulates I2C transaction builder, which chains method such as <code
 <li><code>...restart().address()</code> adds address frame one more time</li>
 <li><code>...restart().address().read(3)</code> adds read bit and then master will read three bytes. This will correspond to reading register values for addresses 0x1D, 0x1E, 0x1F which are addresses of <code>TEMP_DATA_XLSB</code>, <code>TEMP_DATA_LSB</code> and <code>TEMP_DATA_MSB</code> registers respectively.</li>
 <li><code>...restart().address().read(3).stop()</code> stop condition that concludes transaction definition.</li>
-<li><code>....stop().exec()</code> executes transaction and returns a tuple of data that was read back and boolean flag indicating of transaction succeeded or failed.</li>
+<li><code>....stop().exec()</code> executes the transaction and returns a tuple of the data that was read back and a boolean flag indicating whether the transaction succeeded or failed.</li>
 </ul>
-<p>You can also use this "language" to work with devices that do not support semantics of registers.</p>
+<p>You can also use this "language" to work with devices that do not support register semantics such as, for example, CO2 sensor <a href="https://sensirion.com/products/catalog/SCD40">SCD-40</a>.</p>
 <h3 id="links">Links<a class="headerlink" href="#links" title="Permanent link">&para;</a></h3>
 <ul>
 <li><a href="https://brainless-software.github.io/i2c_api/language/">I2C Language</a></li>
