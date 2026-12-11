@@ -1,18 +1,18 @@
 # I2C Language
 
 Functions `read(...)` and `write(...)` perform register read and write 
-operations respectively. And for each passed register they do that in one
-(or two in case of `read(...)`) transaction. Sometimes, however, you need 
-greater control over I2C operation. For example BMP581 chip can take
-measurements in continuous mode, but results of let say temperature
-measurement is placed into three registers. Reading each register in 
-separate transaction may result in reading of register values from 
+operations respectively. For each passed register, they do this in one
+transaction per register (or two in the case of `read(...)`). Sometimes, however, you need 
+greater control over I2C operations. For example, the BMP581 chip can take
+measurements in continuous mode, but the results of, say, a temperature
+measurement are placed into three registers. Reading each register in 
+a separate transaction may result in reading register values from 
 different measurements. However, reading all three registers in one
-transaction guaranties that their values are latched to one single
+transaction guarantees that their values are latched to a single
 measurement. We can do that with "domain specific language" for I2C 
 protocol. You can find more information about it [here](https://brainless-software.github.io/i2c_api/language/).
 
-So lets create a custom command `"Read temperature in one i2c transaction"`
+So let's create a custom command `"Read temperature in one I2C transaction"`
 with the following code
 
 ```python
@@ -40,11 +40,12 @@ tval = S(16, data[0][::-1])
 print(f"Temperature = {tval:.2f} [C]")
 ```
 
-Let us go over this code. Variable `i2c` is a implicitly provided to the 
-user. It encapsulates I2C transaction builder, which chains method such as `start()`, `address()` and so on that correspond to different I2C frames.
+Let us go over this code. Variable `i2c` is implicitly provided to the 
+user. It encapsulates an I2C transaction builder, which chains methods such 
+as `start()`, `address()`, and so on that correspond to different I2C frames.
 
 * `i2c.start()` constructs start condition
-* `i2c.start().address()` is start condition followed by an address frame; in this case acutall address value is pulled from larger context but explicit address can also be used, for example `ctx.start().address(0x42)`
+* `i2c.start().address()` is a start condition followed by an address frame; in this case the actual address value is pulled from the larger context, but an explicit address can also be used, for example `ctx.start().address(0x42)`
 * `i2c.start().address().write(...)` adds write flag and bytes to write.
   * `addr(...)` function returns integer address of passed register.
     * `addr(regList.TEMP_DATA_XLSB)` is 0x1D, address of `TEMP_DATA_XLSB` register.
@@ -52,9 +53,9 @@ user. It encapsulates I2C transaction builder, which chains method such as `star
 * `...restart().address()` adds address frame one more time
 * `...restart().address().read(3)` adds read bit and then master will read three bytes. This will correspond to reading register values for addresses 0x1D, 0x1E, 0x1F which are addresses of `TEMP_DATA_XLSB`, `TEMP_DATA_LSB` and `TEMP_DATA_MSB` registers respectively.
 * `...restart().address().read(3).stop()` stop condition that concludes transaction definition.
-* `....stop().exec()` executes transaction and returns a tuple of data that was read back and boolean flag indicating of transaction succeeded or failed.
+* `....stop().exec()` executes the transaction and returns a tuple of the data that was read back and a boolean flag indicating whether the transaction succeeded or failed.
 
-You can also use this "language" to work with devices that do not support semantics of registers.
+You can also use this "language" to work with devices that do not support register semantics such as, for example, CO2 sensor [SCD-40](https://sensirion.com/products/catalog/SCD40).
 
 ### Links
 * [I2C Language](https://brainless-software.github.io/i2c_api/language/)
