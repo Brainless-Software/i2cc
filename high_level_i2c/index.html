@@ -861,14 +861,14 @@ user. Let's call it</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 
 <span class="n">read</span><span class="p">(</span><span class="n">dut</span><span class="o">.</span><span class="n">ODR_CONFIG</span><span class="p">)</span>
-<span class="n">dut</span><span class="o">.</span><span class="n">ODR_CONFIG</span><span class="o">.</span><span class="n">pwr_mode</span> <span class="o">=</span> <span class="mi">2</span>  <span class="c1"># forced one time measurement</span>
+<span class="c1"># forced one time measurement</span>
+<span class="n">dut</span><span class="o">.</span><span class="n">ODR_CONFIG</span><span class="o">.</span><span class="n">pwr_mode</span> <span class="o">=</span> <span class="n">regList</span><span class="o">.</span><span class="n">ODR_CONFIG</span><span class="o">.</span><span class="n">pwr_mode</span><span class="o">.</span><span class="n">Forced</span> 
 <span class="n">write</span><span class="p">(</span><span class="n">dut</span><span class="o">.</span><span class="n">ODR_CONFIG</span><span class="p">)</span>
 
-<span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.005</span><span class="p">)</span>  <span class="c1"># 5 ms. delay for measurement to complete</span>
+<span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.01</span><span class="p">)</span>  <span class="c1"># 10 ms. delay for measurement to complete</span>
 
-<span class="n">read</span><span class="p">(</span><span class="n">dut</span><span class="o">.</span><span class="n">TEMP_DATA_XLSB</span><span class="p">)</span>
-<span class="n">read</span><span class="p">(</span><span class="n">dut</span><span class="o">.</span><span class="n">TEMP_DATA_LSB</span><span class="p">)</span>
-<span class="n">read</span><span class="p">(</span><span class="n">dut</span><span class="o">.</span><span class="n">TEMP_DATA_MSB</span><span class="p">)</span>
+<span class="c1"># read registers that hold temperature value</span>
+<span class="n">read</span><span class="p">(</span><span class="n">dut</span><span class="o">.</span><span class="n">TEMP_DATA_XLSB</span><span class="p">,</span> <span class="n">dut</span><span class="o">.</span><span class="n">TEMP_DATA_LSB</span><span class="p">,</span> <span class="n">dut</span><span class="o">.</span><span class="n">TEMP_DATA_MSB</span><span class="p">)</span>
 
 <span class="n">temp_C</span> <span class="o">=</span> <span class="n">S</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="p">[</span>
     <span class="n">dut</span><span class="o">.</span><span class="n">TEMP_DATA_MSB</span><span class="o">.</span><span class="n">temp_23_16_raw</span><span class="p">,</span>
@@ -876,7 +876,7 @@ user. Let's call it</p>
     <span class="n">dut</span><span class="o">.</span><span class="n">TEMP_DATA_XLSB</span><span class="o">.</span><span class="n">temp_7_0_raw</span>
 <span class="p">])</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Temperature </span><span class="si">{</span><span class="n">temp_C</span><span class="si">}</span><span class="s2"> C"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Temperature </span><span class="si">{</span><span class="n">temp_C</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> C"</span><span class="p">)</span>
 </code></pre></div>
 <p>According to the datasheet temperature is obtained using this formula:</p>
 <p><img alt="" src="../images/temp-spec-eq.png" /></p>
@@ -897,7 +897,7 @@ combined bitarrays as unsigned number. Both functions <code>U(...)</code> and <c
 interpretation.</p>
 <p>If argument is an integer then it is converted to one byte bit array assuming that int represents unsigned 8 bit field.
 This means that if fields have types U8.0, then you can simply use them when calling <code>S(...)</code> or <code>U(...)</code> functions.
-This is actually the case temperature fields above and thus code above can be shorted to</p>
+This is actually the case for temperature fields above and thus code above can be shorted to</p>
 <div class="highlight"><pre><span></span><code><span class="n">temp_C</span> <span class="o">=</span> <span class="n">S</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="p">[</span>
     <span class="n">dut</span><span class="o">.</span><span class="n">TEMP_DATA_MSB</span><span class="o">.</span><span class="n">temp_23_16</span><span class="p">,</span>
     <span class="n">dut</span><span class="o">.</span><span class="n">TEMP_DATA_LSB</span><span class="o">.</span><span class="n">temp_15_8</span><span class="p">,</span>
@@ -906,7 +906,7 @@ This is actually the case temperature fields above and thus code above can be sh
 </code></pre></div>
 <p>If field is not <code>U8.0</code>, then you <strong>must</strong> access it with <code>_raw</code> suffix when calling <code>S(...)</code> or <code>U(...)</code> functions.</p>
 <h2 id="code-auto-completion">Code auto-completion<a class="headerlink" href="#code-auto-completion" title="Permanent link">&para;</a></h2>
-<p>Some limited code autocompletion is present in the code edit window. When you type <code>dut.</code> the moment you enter the dot
+<p>Some limited code autocompletion is present in the code edit window. When you type <code>dut.</code> or <code>regList.</code> the moment you enter the dot
 <code>.</code> popup dialog with table of registers and fields opens where you can select register or register and one of its
 fields as they are defined in the RegList. Like in many other tables in the I2C Commander you can start typing to
 perform fuzzy search for entry that you need.</p>
