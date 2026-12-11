@@ -7,7 +7,7 @@ from typing import Any, override
 
 from PySide6 import QtCore
 from PySide6.QtCore import QModelIndex, QPersistentModelIndex
-from PySide6.QtGui import QAction, QCloseEvent, QKeyEvent, QResizeEvent, Qt
+from PySide6.QtGui import QAction, QCloseEvent, QFocusEvent, QFont, QKeyEvent, QResizeEvent, Qt
 from PySide6.QtWidgets import QDialog
 from pytide6 import Dialog, HBoxPanel, Label, VBoxLayout, W
 from pytide6.collections import Variable
@@ -213,6 +213,29 @@ class HistoryDialog(Dialog):
         super().closeEvent(event)
 
 
+class CommandNameLineEdit(LineEdit):
+    def __init__(
+        self,
+        reactive_variable: Variable,
+        with_min_width_for_text: str,
+        on_key_enter: Callable[[str], None],
+        suppress_keys: list[int],
+        font: QFont,
+    ):
+        super().__init__(
+            reactive_variable=reactive_variable,
+            with_min_width_for_text=with_min_width_for_text,
+            on_key_enter=on_key_enter,
+            suppress_keys=suppress_keys,
+            font=font,
+        )
+        self.on_key_enter = on_key_enter
+
+    def focusOutEvent(self, event: QFocusEvent, /) -> None:
+        super().focusOutEvent(event)
+        self.on_key_enter("")
+
+
 class CustomCommandsEditor(Dialog):
     def __init__(self, app: App, cmd: CustomCommand | None, new_command: bool = False):
         super().__init__(
@@ -247,7 +270,7 @@ class CustomCommandsEditor(Dialog):
             [] if cmd is None else [XButton("History", on_clicked=show_history_selector, auto_default=False)]
         )
 
-        command_name_line_edit = LineEdit(
+        command_name_line_edit = CommandNameLineEdit(
             reactive_variable=self.command_label,
             with_min_width_for_text=(" " * 30),
             on_key_enter=lambda _: self.code_editor.setFocus(),
