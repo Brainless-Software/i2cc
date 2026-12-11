@@ -566,8 +566,10 @@ as <code>start()</code>, <code>address()</code>, and so on that correspond to di
 <ul>
 <li><code>i2c.start()</code> constructs start condition</li>
 <li><code>i2c.start().address()</code> is a start condition followed by an address frame; in this case the actual address value is pulled from the larger context, but an explicit address can also be used, for example <code>ctx.start().address(0x42)</code></li>
-<li><code>i2c.start().address().write(...)</code> adds write flag and bytes to write.</li>
+<li><code>i2c.start().address().write(...)</code> adds write flag and bytes to write.<ul>
 <li><code>addr(...)</code> function returns integer address of passed register. Here <code>addr(regList.TEMP_DATA_XLSB)</code> returns 0x1D, address of <code>TEMP_DATA_XLSB</code> register.</li>
+</ul>
+</li>
 <li><code>i2c.start().address().write(...).restart()</code> inserts <code>Sr</code> restart condition.</li>
 <li><code>...restart().address()</code> adds address frame one more time</li>
 <li><code>...restart().address().read(3)</code> adds read bit and then master will read three bytes. This will correspond to reading register values for addresses 0x1D, 0x1E, 0x1F which are addresses of <code>TEMP_DATA_XLSB</code>, <code>TEMP_DATA_LSB</code> and <code>TEMP_DATA_MSB</code> registers respectively.</li>
