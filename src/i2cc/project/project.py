@@ -9,7 +9,7 @@ import zlib
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from types import CodeType
-from typing import Any, Self
+from typing import Any, Callable, Self
 
 import requests
 from rgscore import AddrMap
@@ -209,6 +209,7 @@ class Project:
         self.results: list[RawResult] = []
         self.commands: list[CustomCommand] = []
         self.commands_by_label: dict[str, CustomCommand] = dict()
+        self.stdout_capture: Callable[[], str] = lambda: ""
 
     @property
     def notes_markdown_path(self) -> Path:
@@ -225,6 +226,10 @@ class Project:
     @property
     def results_path(self) -> Path:
         return self.dir / "results.json"
+
+    @property
+    def stdout_capture_path(self) -> Path:
+        return self.dir / "stdout_capture.txt"
 
     @property
     def commands_path(self) -> Path:
@@ -324,8 +329,18 @@ class Project:
             self.version_json_path.write_text(json.dumps({"version": Project.version}))
             self.save_results()
             self.save_reglist()
+            self.save_captured_stdout()
             self.save_commands()
         return self
+
+    def get_saved_captured_stdout(self) -> str:
+        if self.stdout_capture_path.exists():
+            return self.stdout_capture_path.read_text()
+        else:
+            return ""
+
+    def save_captured_stdout(self):
+        self.stdout_capture_path.write_text(self.stdout_capture())
 
     def save_results(self):
         self.results_path.write_text(json.dumps([asdict(row) for row in self.results]))

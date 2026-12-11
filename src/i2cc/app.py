@@ -6,7 +6,7 @@ from bitstring import BitArray
 from i2c_api import I2CLogger, I2CMaster
 from i2c_api.log import I2CTransactionElement
 from i2c_api.master import DummyI2CMaster
-from PySide6.QtWidgets import QApplication, QFileDialog, QMainWindow, QMessageBox
+from PySide6.QtWidgets import QApplication, QFileDialog, QMainWindow, QMessageBox, QTextEdit
 from pytide6.collections import Variable
 from pytide6.config import AppPersistence
 from qppte import Settings
@@ -185,7 +185,7 @@ class App:
         self.set_code_settings: Callable[[Settings], None] = lambda _: None
         self.set_results_panel_visible: Callable[[bool], None] = lambda _: None
         self.set_commands_panel_visible: Callable[[bool], None] = lambda _: None
-        self.reload_results_table_from_memory: Callable[[], None] = lambda _: None
+        self.reload_results_table_from_memory: Callable[[], None] = lambda: None
 
         # called by results panel when register is read and result are (re)displayed
         self.registers_values_changed: Callable[[int], None] = lambda _: None
@@ -210,11 +210,14 @@ class App:
             self.projects.new_project("default")
 
         self.project = self.projects.open_project(last_open_project_name)
+        self.project.stdout_capture = lambda: self.stdout_capture_panel().toPlainText()
+
         self._main_window = None
 
         from i2cc.custom_commands.custom_command_editor import CustomCommandsEditor
 
         self.command_editors: dict[int, CustomCommandsEditor] = {}
+        self.stdout_capture_panel: Callable[[], QTextEdit] = lambda: None
 
     def reset_i2c_master(self):
         if self.i2c_master.value is not None:
@@ -369,6 +372,8 @@ class App:
             self.project.save()
 
         self.project = self.projects.open_project(name)
+        self.project.stdout_capture = lambda: self.stdout_capture_panel().toPlainText()
+        self.stdout_capture_panel().setPlainText(self.project.get_saved_captured_stdout())
         self.request_results_reload()
         self.request_reglist_reload()
         self.request_notes_reload()

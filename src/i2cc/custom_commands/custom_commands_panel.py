@@ -6,7 +6,7 @@ from typing import Any
 
 from PySide6 import QtCore
 from PySide6.QtCore import QByteArray, QModelIndex, QPersistentModelIndex, Qt
-from PySide6.QtGui import QAction, QKeyEvent, QKeySequence
+from PySide6.QtGui import QAction, QKeyEvent, QKeySequence, QTextCursor
 from PySide6.QtWidgets import QLabel, QMessageBox, QTextEdit
 from pytide6 import Dialog, HBoxPanel, Label, Menu, Splitter, VBoxLayout, VBoxPanel, W
 from qppte import QPythonPlainTextEdit
@@ -101,6 +101,14 @@ class ResultsText(QTextEdit):
     def __init__(self, app: App):
         super().__init__()
         self.app = app
+        self.app.stdout_capture_panel = lambda: self
+        self.setPlainText(self.app.project.get_saved_captured_stdout())
+
+    def append(self, text: str, /) -> None:
+        super().append(text)
+        # following ensures that we auto-scroll to the bottom of the textedit area when new text is added
+        self.moveCursor(QTextCursor.MoveOperation.End)
+        self.ensureCursorVisible()
 
 
 class CustomCommandsAction(Enum):
@@ -441,7 +449,6 @@ class CustomCommandsPanel(VBoxPanel):
             # or on start up when previously opened project is loaded. Thus, we use this flag to see if there is a
             # command called __start__ and if it does, then evaluate it.
             self.search_field.clear()
-            self.results_text.clear()
             for row, c in enumerate(self.commands_table.table_model.commands_to_display):
                 if c.id == "__start__":
                     self.commands_table.selectRow(row)
