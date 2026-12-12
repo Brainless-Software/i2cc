@@ -338,15 +338,14 @@ class CustomCommandsEditor(Dialog):
             )
         except Exception as ex:
             tb_lines = traceback.format_exception(type(ex), ex, ex.__traceback__)
-            x = "".join(tb_lines[2:])
-            self.app.show_error(x)
+            self.app.show_error("".join(tb_lines[2:]), self)
 
     def save_command(self):
         code = self.code_editor.toPlainText()
         try:
             command_label = self.command_label.value.strip()
             if command_label == "":
-                self.app.show_error("Command must have a label.")
+                self.app.show_error("Command must have a label.", self)
                 return
 
             if (
@@ -371,5 +370,4 @@ class CustomCommandsEditor(Dialog):
             self.app.request_commands_reload(True)  # True requests to keep current selection
         except Exception as ex:
             tb_lines = traceback.format_exception(type(ex), ex, ex.__traceback__)
-            x = "".join(tb_lines[2:])
-            self.app.show_error(x)
+            self.app.show_error("".join(tb_lines[2:]), self)
