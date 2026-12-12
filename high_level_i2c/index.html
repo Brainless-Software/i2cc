@@ -674,15 +674,15 @@ values. If those values are as per the specification, then proceed with temperat
 <li>Confirm that in <code>STATUS</code> register fields <code>status_nvm_rdy</code> and <code>status_nvm_err</code> have values 1 and 0 respectively.</li>
 <li>Confirm that in register <code>INT_STATUS</code> field <code>por</code> is set to 1.</li>
 </ul>
-<p>Note that reading the <code>INIT_STATUS</code> register resets all of its fields to 0. This means that the init sequence as outlined above
-can only be run once on a freshly powered-on BMP581 chip.</p>
+<p>Note that reading the <code>INIT_STATUS</code> register resets <code>por</code> field to 0. This means that the init sequence as outlined above
+can only be run successfully once on a freshly powered-on BMP581 chip.</p>
 <p>Let's create a function that performs these checks. First, let's switch to the "<em>User defined commands</em>" tab.</p>
 <p><img alt="" src="../images/user-commands-tab.png" /></p>
 <p>You will see three main parts.</p>
 <ul>
 <li><em>Commands/Actions</em> - this is a list of custom commands defined by the user.</li>
+<li><em>Code Preview</em> - here you will see the code as you select commands in the <em>Commands/Actions</em> list.</li>
 <li><em>Output Console</em> - printouts and error messages that would normally be written into a terminal will appear here.</li>
-<li><em>Code Preview</em> - here you will see the code as you click/select commands in the <em>Commands/Actions</em> list.</li>
 </ul>
 <p>Now, click on the "<em>Define new command</em>" button. A new window will open where you can enter the following:</p>
 <p><img alt="" src="../images/init-custom-command.png" /></p>
@@ -964,7 +964,7 @@ even farther like so</p>
 <p>Calling <code>dut.TEMP_DATA_MSB()</code> returns the entire bitarray for this register which happen to match with bit array for 
 the one and only field for this register. Same is applicable to other <code>TEMP_DATA_*</code> registers.</p>
 <h2 id="code-auto-completion">Code auto-completion<a class="headerlink" href="#code-auto-completion" title="Permanent link">&para;</a></h2>
-<p>Some limited code autocompletion is present in the code edit window. When you type <code>dut.</code> or <code>regList.</code>, a popup dialog
+<p>Some limited code autocompletion is present in the code editor window. When you type <code>dut.</code> or <code>regList.</code>, a popup dialog
 with a table of registers and fields opens where you can select a register or a register and one of its
 fields as they are defined in the RegList. As in many other tables in the I2C Commander, you can start typing to
 perform a fuzzy search for the entry you need.</p>
