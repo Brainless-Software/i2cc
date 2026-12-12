@@ -34,11 +34,12 @@ ctx.OSR = [1, 2, 4, 8, 16, 32, 64]
 
 ### **dut**
 
-_Device Under Test_ (aka DUT) object that use to access register and theirs field as defined in the _RegList_. For
-example
+_Device Under Test_ (aka DUT) object that use to access register and 
+theirs field as defined in the _RegList_. For example
 
 ```python
 dut.OSR_CONFIG  # the whole register
+dut.OSR_CONFIG()  # bitarray of the whole register
 dut.OSR_CONFIG.osr_p  # field osr_p in the OSR_CONFIG register
 ```
 
@@ -49,26 +50,63 @@ model in RegList. To access raw BitArray for a given field append `_raw` prefix.
 dut.OSR_CONFIG.osr_p_raw  # returns raw BitArray object for a field osr_p
 ```
 
+### **regList**
+
+Object that provides access to the registers models. For example:
+
+```python
+regList.OSR_CONFIG()
+# returns list of field names ['press_en', 'osr_p', 'osr_t']
+```
+
+```python
+regList.OSR_CONFIG.osr_p(1) 
+# returns enum matching numeric argument OSR_2x(1.0) or None
+```
+
+```python
+regList.OSR_CONFIG.osr_p.OSR_4x
+# accessing enum value associated with field `osr_p`. In this case OSR_4x
+```
+
+### **i2c**
+
+Instance of `I2CTransactionBuilder`. You can find more about it 
+[here](https://brainless-software.github.io/i2c_api/language/). Used to 
+construct arbitrary I2C transactions. For example
+
+```python
+data, is_success = (
+    i2c.start().address().write(addr(regList.TEMP_DATA_XLSB))
+        .restart().address().read(3).stop()
+        .exec()
+)
+```
+
 ## Functions & Classes
 
 ### **read (...)**
 
-This function takes register as an argument, reads register value from the connected device and updates register with
-read value. The reason we want to do that is because any register in the `dut` object are in memory objects that hold
-last read or a default value. Calling this function allows us to update register object in memory with register value as
-it is present in the I2C device. This function returns None.
+This function takes one or more `dut` registers as argument, reads 
+their values from the connected device and updates in-memory registers 
+with read value. The reason we want to do that is because any register 
+in the `dut` object are in memory objects that hold last read or a
+default value. Calling this function allows us to update register objects 
+in memory with register values as it is present in the live I2C device.
+This function returns None.
 
 ```python
-read(dut.OSR_CONFIG)
+read(dut.OSR_CONFIG, dut.INT_CONFIG)
 ```
 
 ### **write (...)**
 
-This function take register as an argument and writes its in-memory content into the corresponding register on connected
+This function take one or more registers as an argument and writes their 
+in-memory content into the corresponding register on connected
 I2C device. This function returns None.
 
 ```python
-write(dut.OSR_CONFIG)
+write(dut.OSR_CONFIG, dut.INT_CONFIG)
 ```
 
 ### **Variable**
@@ -92,11 +130,11 @@ to the user. If user clicks `Ok` button in the dialog, then it returns n-tuple o
 order in which `Variable` objects were passed to this function.
 
 ```python
-a, b, c, d = prompt_user(
+offset, scale_factor, s_enabled, meas_enamed = prompt_user(
     Variable(1.0, name="Offset"),
     Variable(1, valid_values=[1, 2, 4, 8], name="Scale factor"),
     Variable(True, name="Enable scaling"),
-    Variable(False, valid_values=[True, False], name="Enable measurments")
+    Variable(False, valid_values=[True, False], name="Enable measurements")
 )
 ```
 
@@ -126,7 +164,28 @@ else
     show text input field with no validation and no contrains on its content 
 ```
 
-## **U (n, [BitArray | int])**
+### **exit()**
+
+Exits/terminates execution of a particular custom command. 
+Code past this function call will not be executed.
+
+### show(...)
+
+Brings up popup window with the message passed to `show(...)` function.
+You can use it instead of `print(...)` if you do not want to add anything 
+to output console and just want to alert user to some condition.
+
+### **addr(...)**
+
+Returns address of a register from the `regList`. For example
+
+```python
+addr(regList.FIFO_CONFIG)
+```
+
+returns `0x16`.
+
+### **U (n, [BitArray | int])**
 
 This function interprets list of either BitArray objects or integers as one large BitArray into floating point number
 according fixed point interpretation `U{w}.{n}` where `{w}` width of sum of all BitArray objects and `{n}` is $1/2^n$
@@ -154,6 +213,6 @@ temp_C = S(16, [
 ])
 ```
 
-## **S (n, [BitArray | int])**
+### **S (n, [BitArray | int])**
 
 Same as function `U(...)` but it interprets combined BitArray as signed number.
