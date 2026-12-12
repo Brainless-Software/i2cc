@@ -170,7 +170,7 @@ class I2CDriverWindow(MainWindow):
                 self.app.i2c_master.value.close()
 
         event.accept()
-        exit(0)
+        sys.exit(0)
 
     def restore(self):
         spl_state = self.app.persistence.state.get_value("main_splitter_state")
