@@ -1,32 +1,32 @@
 # Programming language reference
 
-Language used in the code for custom commands is Python 3.13. Below we describe in details additional variables,
-functions, and objects available to developer of the custom commands that aid access to the I2C devices and their
+Language used in the code for custom commands is Python 3.13. Below we describe in detail additional variables,
+functions, and objects available to the developer of the custom commands that aid access to the I2C devices and their
 registers.
 
 ## Variables
 
 ### **\_\_project_name\_\_**
 
-Variable that holds name of the current project.
+Variable that holds the name of the current project.
 
 ### **\_\_command_name\_\_**
 
-Variable that holds name of the command that is executing.
+Variable that holds the name of the command that is executing.
 
 ### **\_\_device_address\_\_**
 
-Integer variable that holds i2c device address as selected in the GUI.
+Integer variable that holds the I2C device address as selected in the GUI.
 
 ## Objects
 
 ### **ctx**
 
-Context object that persists across the project session. Project session refers to a time duration when a given project
-is active. That is for example from the moment application starts and previously loaded project is loaded again until
-either application closes or user opens another project. Context object can be used to store arbitrary variables and
-functions which become available to all defined custom commands. Assigning arbitrary variable in the context `ctx`
-creates it and attempts to access variable before it is being assigned return `None`.
+Context object that persists across the project session. A project session refers to the time period during which a given project
+is active; for example, from the moment the application starts and a previously loaded project is loaded until
+either the application closes or the user opens another project. The context object can be used to store arbitrary variables and
+functions which become available to all custom commands. Assigning an arbitrary variable in the context `ctx`
+creates it, and attempting to access a variable before it is assigned returns `None`.
 
 ```python
 ctx.OSR = [1, 2, 4, 8, 16, 32, 64]
@@ -34,8 +34,8 @@ ctx.OSR = [1, 2, 4, 8, 16, 32, 64]
 
 ### **dut**
 
-_Device Under Test_ (aka DUT) object that use to access register and 
-theirs field as defined in the _RegList_. For example
+_Device Under Test_ (aka DUT) object used to access content of registers and 
+their fields as defined in the _RegList_. For example
 
 ```python
 dut.OSR_CONFIG  # the whole register
@@ -43,8 +43,8 @@ dut.OSR_CONFIG()  # bitarray of the whole register
 dut.OSR_CONFIG.osr_p  # field osr_p in the OSR_CONFIG register
 ```
 
-Normal register fields are always interpreted as number according the fixed point number definition in the register
-model in RegList. To access raw BitArray for a given field append `_raw` prefix.
+Normal register fields are always interpreted as numbers according to the fixed-point number definition in the register
+model in RegList. To access the raw BitArray for a given field, append the `_raw` prefix.
 
 ```python
 dut.OSR_CONFIG.osr_p_raw  # returns raw BitArray object for a field osr_p
@@ -52,7 +52,7 @@ dut.OSR_CONFIG.osr_p_raw  # returns raw BitArray object for a field osr_p
 
 ### **regList**
 
-Object that provides access to the registers models. For example:
+Object that provides access to the register models. For example:
 
 ```python
 regList.OSR_CONFIG()
@@ -72,7 +72,7 @@ regList.OSR_CONFIG.osr_p.OSR_4x
 ### **i2c**
 
 Instance of `I2CTransactionBuilder`. You can find more about it 
-[here](https://brainless-software.github.io/i2c_api/language/). Used to 
+[here](https://brainless-software.github.io/i2c_api/language/). It is used to 
 construct arbitrary I2C transactions. For example
 
 ```python
@@ -87,13 +87,13 @@ data, is_success = (
 
 ### **read (...)**
 
-This function takes one or more `dut` registers as argument, reads 
-their values from the connected device and updates in-memory registers 
-with read value. The reason we want to do that is because any register 
-in the `dut` object are in memory objects that hold last read or a
+This function takes one or more `dut` registers as arguments, reads 
+their values from the connected device, and updates the in-memory registers 
+with the read values. The reason for this is that any register 
+in the `dut` object is an in-memory object that holds the last read value or a
 default value. Calling this function allows us to update register objects 
-in memory with register values as it is present in the live I2C device.
-This function returns None.
+in memory with register values as they are present in the live I2C device.
+This function returns `None`.
 
 ```python
 read(dut.OSR_CONFIG, dut.INT_CONFIG)
@@ -101,9 +101,9 @@ read(dut.OSR_CONFIG, dut.INT_CONFIG)
 
 ### **write (...)**
 
-This function take one or more registers as an argument and writes their 
-in-memory content into the corresponding register on connected
-I2C device. This function returns None.
+This function takes one or more registers as arguments and writes their 
+in-memory content into the corresponding registers on the connected
+I2C device. This function returns `None`.
 
 ```python
 write(dut.OSR_CONFIG, dut.INT_CONFIG)
@@ -111,12 +111,12 @@ write(dut.OSR_CONFIG, dut.INT_CONFIG)
 
 ### **Variable**
 
-Class `Variable` is a wrapper over any regular python variable that adds various metadata that is used to build GUI
-dialog when method `prompt_user(...)` is called. Its first argument is value that is to be wrapped inside of this class.
-Other two arguments are optional
+Class `Variable` is a wrapper over any regular Python variable that adds various metadata that are used to build a GUI
+dialog when the method `prompt_user(...)` is called. Its first argument is the value that is to be wrapped inside this class.
+The other two arguments are optional:
 
-* `valid_values` - array of possible values which can be assigned to the value contained inside. If not given, then any
-  value can later be assigned to variable inside.
+* `valid_values` - array of possible values that can be assigned to the value contained inside. If not given, then any
+  value can later be assigned to the variable inside.
 * `name` - user-friendly name associated with this variable.
 
 ```python
@@ -125,9 +125,10 @@ Variable(1, valid_values=[1, 2, 4, 8, 16], name="Sampling rate")
 
 ### **prompt_user (...)**
 
-Given its arguments, which are one or more instances of `Variable` (see above) constructs and presents GUI input dialog
-to the user. If user clicks `Ok` button in the dialog, then it returns n-tuple of values selected by the user in the
-order in which `Variable` objects were passed to this function.
+Given its arguments, which are one or more instances of `Variable` (see above), this function constructs and presents a GUI input dialog
+to the user. If the user clicks the `Ok` button in the dialog, then it returns an n-tuple of values selected by the user in the
+order in which `Variable` objects were passed to this function. If user clicks the `Cancel` button, then the custom command terminates and 
+subsequent code is not executed.
 
 ```python
 offset, scale_factor, s_enabled, meas_enamed = prompt_user(
@@ -138,46 +139,47 @@ offset, scale_factor, s_enabled, meas_enamed = prompt_user(
 )
 ```
 
-Example above build GUI dialog that looks like so
+The example above builds a GUI dialog that looks like this:
 
 ![](images/prompt-user-example.png)
 
-These GUI controls are formed according to the following logic.
+These GUI controls are formed according to the following logic:
 
 ```shell
 if wrapped variable is boolean
-    if valid_array is given
-       show drop down box with `True` and `False` choices
+    if valid_values is given
+       show a drop-down box with `True` and `False` choices
     else
-        show checkbox
+        show a checkbox
         
 else if valid_values is given
-    show drop down box with choices from value_values agument
+    show a drop-down box with choices from the valid_values argument
 
 else if wrapped variable is integer
-    show text input field and validate and constrain its content to be integer 
+    show a text input field and validate and constrain its content to be an integer
 
 else if wrapped variable is float
-    show text input field and validate and constrain its content to be float 
+    show a text input field and validate and constrain its content to be a float
     
 else
-    show text input field with no validation and no contrains on its content 
+    show a text input field with no validation and no constraints on its content
 ```
 
 ### **exit()**
 
 Exits/terminates execution of a particular custom command. 
-Code past this function call will not be executed.
+Code after this function call will not be executed.
+This function returns `None`.
 
-### show(...)
+### **show(...)**
 
-Brings up popup window with the message passed to `show(...)` function.
+Brings up a popup window with the message passed to the `show(...)` function.
 You can use it instead of `print(...)` if you do not want to add anything 
-to output console and just want to alert user to some condition.
+to the output console and just want to alert the user to some condition.
 
 ### **addr(...)**
 
-Returns address of a register from the `regList`. For example
+Returns the address of a register from the `regList`. For example
 
 ```python
 addr(regList.FIFO_CONFIG)
@@ -187,8 +189,8 @@ returns `0x16`.
 
 ### **U (n, [BitArray | int])**
 
-This function interprets list of either BitArray objects or integers as one large BitArray into floating point number
-according fixed point interpretation `U{w}.{n}` where `{w}` width of sum of all BitArray objects and `{n}` is $1/2^n$
+This function interprets a list of either BitArray objects or integers as one large BitArray into a floating-point number
+according to the fixed-point interpretation `U{w}.{n}`, where `{w}` is the width of the sum of all BitArray objects and `{n}` is $1/2^n$
 scaling factor.
 
 ```python
@@ -199,11 +201,11 @@ temp_C = S(16, [
 ])
 ```
 
-If passed object is BitArray then it is concatenated into resulting BitArray as is. If object is an integer then it is
-converted into BitArray first by assuming that the int unsigned representation of one byte. This means that if field
-that is part of some larger number is one byte wide and is marked in register definition as `U8.0` then you do not have
-access raw bitarray data by adding `_raw` suffix and simply refer to the field by its name. In the example above all
-fields are `U8.0`, which means that above code can be written shorter as
+If the passed object is a BitArray, then it is concatenated into the resulting BitArray as is. If the object is an integer, then it is
+converted into a BitArray first by assuming that the integer is an unsigned representation of one byte. This means that if a field
+that is part of some larger number is one byte wide and is marked in the register definition as `U8.0`, then you do not have to
+access raw BitArray data by adding the `_raw` suffix, and you can simply refer to the field by its name. In the example above, all
+fields are `U8.0`, which means that the above code can be written more concisely as
 
 ```python
 temp_C = S(16, [
@@ -215,4 +217,4 @@ temp_C = S(16, [
 
 ### **S (n, [BitArray | int])**
 
-Same as function `U(...)` but it interprets combined BitArray as signed number.
+Same as function `U(...)` but it interprets the combined BitArray as a signed number.
