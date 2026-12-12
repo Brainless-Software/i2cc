@@ -35,3 +35,10 @@ Then to run simply
 ```shell
 i2cc
 ```
+
+## AI tools disclosure
+
+AI tools were used to:
+
+* Fix up grammar in the documentation.
+* Look up information online in Google.
