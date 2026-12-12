@@ -21,6 +21,7 @@ markdown_extensions:
 
 nav:
   - "Introduction": "index.md"
+  - "Supported I2C dongles": "supported_hardware.md"
   - "Installation": "install.md"
   - "First time use": "first_time_starting.md"
   - "Basic read/write registers": "bare_i2c.md"
