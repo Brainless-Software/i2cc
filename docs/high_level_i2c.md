@@ -16,8 +16,8 @@ values. If those values are as per the specification, then proceed with temperat
 * Confirm that in `STATUS` register fields `status_nvm_rdy` and `status_nvm_err` have values 1 and 0 respectively.
 * Confirm that in register `INT_STATUS` field `por` is set to 1.
 
-Note that reading the `INIT_STATUS` register resets all of its fields to 0. This means that the init sequence as outlined above
-can only be run once on a freshly powered-on BMP581 chip.
+Note that reading the `INIT_STATUS` register resets `por` field to 0. This means that the init sequence as outlined above
+can only be run successfully once on a freshly powered-on BMP581 chip.
 
 Let's create a function that performs these checks. First, let's switch to the "_User defined commands_" tab.
 
@@ -26,8 +26,8 @@ Let's create a function that performs these checks. First, let's switch to the "
 You will see three main parts.
 
 * _Commands/Actions_ - this is a list of custom commands defined by the user.
+* _Code Preview_ - here you will see the code as you select commands in the _Commands/Actions_ list.
 * _Output Console_ - printouts and error messages that would normally be written into a terminal will appear here.
-* _Code Preview_ - here you will see the code as you click/select commands in the _Commands/Actions_ list.
 
 Now, click on the "_Define new command_" button. A new window will open where you can enter the following:
 
@@ -411,7 +411,7 @@ the one and only field for this register. Same is applicable to other `TEMP_DATA
 
 ## Code auto-completion
 
-Some limited code autocompletion is present in the code edit window. When you type `dut.` or `regList.`, a popup dialog
+Some limited code autocompletion is present in the code editor window. When you type `dut.` or `regList.`, a popup dialog
 with a table of registers and fields opens where you can select a register or a register and one of its
 fields as they are defined in the RegList. As in many other tables in the I2C Commander, you can start typing to
 perform a fuzzy search for the entry you need.
