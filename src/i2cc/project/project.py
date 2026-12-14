@@ -254,6 +254,7 @@ class Project:
         return old_name
 
     def export_regList_to_file(self, file_out: Path | str, override_if_exists: bool) -> None:
+        self.save_reglist()
         file_out_path = Path(file_out)
         if file_out_path.exists() and not override_if_exists:
             raise ValueError(f"File {file_out_path.absolute()} already exists")
