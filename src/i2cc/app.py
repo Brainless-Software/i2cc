@@ -402,8 +402,29 @@ class App:
     def update_results_display_data(self):
         for row in self.project.results:
             registers: list[Register] | None = self.project.addr_map.get_register_by_address(row.address)
-            name = "" if registers is None else (" ".join([str(r.name) for r in registers]) + " @ ")
-            row.name_and_address = f"{name}0x{row.address:0{registers[0].address_bus_width_bytes * 2}X}"
+            if registers is None:
+                row.name_and_address = f"0x{row.address:02X}"
+            else:
+                name = " ".join([str(r.name) for r in registers]) + " @ "
+                row.name_and_address = f"{name}0x{row.address:0{registers[0].address_bus_width_bytes * 2}X}"
+
+    def export_regList(self):
+        last_used_dir = Path(self.persistence.state.get_value("last_used_dir", str(Path.home().absolute())))
+        file_name, _ = QFileDialog.getSaveFileName(
+            self.main_window,
+            caption="Export regList into file",
+            dir=str(last_used_dir / "regList.json"),
+            filter="*.json",
+        )
+        if file_name != "":
+            try:
+                self.project.export_regList_to_file(file_name, override_if_exists=True)
+                from i2cc.gui_tools import ModalMessageDialog
+
+                ModalMessageDialog.information(self.main_window, f'RegList exported into file "{file_name}"')
+                self.persistence.state.set_value("last_used_dir", str(Path(file_name).parent.absolute()))
+            except Exception as ex:
+                self.show_error(str(ex))
 
     def export_project(self):
         last_used_dir = Path(self.persistence.state.get_value("last_used_dir", str(Path.home().absolute())))
@@ -436,6 +457,26 @@ class App:
                 self.persistence.state.set_value("last_used_dir", str(Path(file_name).parent.absolute()))
             except Exception as ex:
                 self.show_error(str(ex))
+
+    def import_regList(self):
+        last_used_dir = self.persistence.state.get_value("last_used_dir", str(Path.home().absolute()))
+        file_name, _ = QFileDialog.getOpenFileName(
+            self.main_window, caption="Import regList from file", dir=last_used_dir, filter="*.json"
+        )
+        if file_name != "":
+            from i2cc.gui_tools import ModalMessageDialog
+
+            ret = ModalMessageDialog.question(
+                self.main_window,
+                "Import regList?",
+                "This will delete all register from your current regList. Do you want proceed?",
+            )
+            if ret == QMessageBox.StandardButton.Yes:
+                try:
+                    self.project.import_regList_from_file(file_name, self)
+                    self.persistence.state.set_value("last_used_dir", str(Path(file_name).parent.absolute()))
+                except Exception as ex:
+                    self.show_error(str(ex))
 
     def show_error(self, message, parent=None) -> None:
         from i2cc.gui_tools import ModalMessageDialog

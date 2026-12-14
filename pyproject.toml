@@ -1,6 +1,6 @@
 [project]
 name = "i2cc"
-version = "0.1.0"
+dynamic = ["version"]
 description = "I2C Commander"
 readme = "README.md"
 authors = [
@@ -12,10 +12,11 @@ dependencies = [
     "pyside6==6.11.2",
     "requests>=2.34.2",
     "i2c-api>=0.23.0, < 2.0.0",
-    "rgscore>=0.16.0",
     "qppte>=0.7.3",
     "i2c-drivers>=0.2.3",
     "pytide6>=0.26.1",
+    "jsonschema>=4.26.0",
+    "rgscore>=0.17.0",
 ]
 
 [project.urls]

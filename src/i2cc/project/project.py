@@ -7,11 +7,13 @@ import shutil
 import sqlite3
 import zlib
 from dataclasses import asdict, dataclass
+from importlib import resources
 from pathlib import Path
 from types import CodeType
 from typing import Any, Callable, Self
 
 import requests
+from jsonschema import validate
 from rgscore import AddrMap
 
 PROJECT_RE = re.compile("^[a-zA-Z0-9_]+$")
@@ -198,7 +200,7 @@ class Project:
         if not self.commands_path.exists():
             self.commands_path.write_text("[]")
 
-        self.addr_map = AddrMap()
+        self.addr_map = AddrMap(allow_multiple_registers_at_the_same_address=True)
         if not self.reg_list_path.exists():
             self.save_reglist()
 
@@ -251,7 +253,13 @@ class Project:
         self.commands_history = CommandsHistory(self.dir / "commands_history.db")
         return old_name
 
-    def export_to_file(self, file_out: Path | str, override_if_exists: bool):
+    def export_regList_to_file(self, file_out: Path | str, override_if_exists: bool) -> None:
+        file_out_path = Path(file_out)
+        if file_out_path.exists() and not override_if_exists:
+            raise ValueError(f"File {file_out_path.absolute()} already exists")
+        file_out_path.write_text(self.reg_list_path.read_text())
+
+    def export_to_file(self, file_out: Path | str, override_if_exists: bool) -> None:
         file_out_path = Path(file_out)
         if file_out_path.exists() and not override_if_exists:
             raise ValueError(f"File {file_out_path.absolute()} already exists")
@@ -323,6 +331,18 @@ class Project:
             self.commands_by_label[cmd.label] = cmd
 
         return self
+
+    def import_regList_from_file(self, file_in: Path | str, app) -> str | None:
+        try:
+            regList_json = json.loads(Path(file_in).read_text())
+            validate(
+                regList_json,
+                schema=json.loads(resources.files("rgscore").joinpath("model/addrMap-schema.json").read_text()),
+            )
+            self.reg_list_path.write_text(json.dumps(regList_json))
+            app.open_project(app.project.name, save_currently_open=False)
+        except Exception as ex:
+            app.show_error(f"Failed to import regList from file. {ex}")
 
     def save(self) -> Self:
         if self.dir.exists():
