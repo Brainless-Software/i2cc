@@ -43,6 +43,8 @@ All fields above are read/write and have numeric types `U3.0`, `U3.0` and `U1.0`
 numbers with no fractional parts. This symbolic representation of fixed-point numbers is known as 
 "[Q number format](https://en.wikipedia.org/wiki/Q_(number_format))." 
 
+Note that Binary Coded Decimal (BCD) type is also supported for any field.
+
 Clicking the `"Desc"` buttons allows us to add descriptions to these fields.
 
 ![](images/define-new-register-field-desc.png)

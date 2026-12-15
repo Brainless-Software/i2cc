@@ -531,6 +531,9 @@ class DefRegEditor(Dialog):
                     fractional_input_field=fractional_input_field,
                 )
             )
+            if get_current_selector_for_signed_combo_box(field_def) == 2:
+                fractional_input_field.setVisible(False)
+
         for field_idx, field_def in enumerate(self.register_proto.model):
             bits_to_disable: set[int] = other_used_bits(field_def)
 
