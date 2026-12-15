@@ -109,10 +109,12 @@ class CommandsHistory:
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 name TEXT NOT NULL,
                 code BLOB NOT NULL,
-                created_at DATETIME DEFAULT CURRENT_TIMESTAMP UNIQUE
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP
             )
             """
         )
+        self.db.execute("CREATE INDEX IF NOT EXISTS ch_name_index ON command_history(name)")
+        self.db.execute("CREATE INDEX IF NOT EXISTS ch_created_at_index ON command_history(created_at)")
         self.db.commit()
         self.last_loaded_command_name: str | None = None
         self.last_loaded_command_code: str | None = None

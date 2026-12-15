@@ -27,7 +27,7 @@ uv run i2cc
 ## Installing as an application
 
 ```shell
-uv tool install git+https://github.com/priimak/i2cc.git
+uv tool install i2cc
 ```
 
 Then to run simply

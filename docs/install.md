@@ -7,10 +7,10 @@ First you can download latest binary from
 github release page [i2cc/releases](https://github.com/Brainless-Software/i2cc/releases). 
 At the moment the only available is AppImage for Linux computers running on x86_64.
 
-* [i2cc-1.0.1-linux-x86_64.AppImage](https://github.com/Brainless-Software/i2cc/releases/download/v1.0.1/i2cc-1.0.1-linux-x86_64.AppImage)
+* [i2cc-1.1.0-linux-x86_64.AppImage](https://github.com/Brainless-Software/i2cc/releases/download/v1.1.0/i2cc-1.1.0-linux-x86_64.AppImage)
 
 ### Installing with Python tools
-If executable binary is not available you can install Python tools and use them to install i2cc application.
+If executable binary is not available you can install Python tools and use them to install i2cc application. This should work on Windows and MacOSX.
 
 First install `uv` command line tool
 
@@ -29,7 +29,7 @@ First install `uv` command line tool
 Once `uv` is installed open a PowerShell window on Windows or Terminal on Linux or macOS and type
 
 ```commandline
-uv tool install --force git+https://github.com/priimak/i2cc.git@release
+uv tool install i2cc
 ```
 
 This will install latest release version of _I2C Commander_ (executable i2cc.exe).
